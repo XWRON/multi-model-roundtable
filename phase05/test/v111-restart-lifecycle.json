@@ -1,0 +1,196 @@
+{
+  "runAt": "2026-12-10T16:28:31.231Z",
+  "suite": "v111-restart-lifecycle",
+  "total": 3,
+  "passed": 3,
+  "failed": 0,
+  "tookMs": 4696,
+  "results": [
+    {
+      "name": "L1 恢复后重启：API 计数器归零，库里的 failures / recoveredAt 保留，projection 仍 complete",
+      "pass": true,
+      "ms": 1805,
+      "detail": {
+        "pass": true,
+        "inProcess": {
+          "degraded": {
+            "degraded": true,
+            "failures": 4,
+            "lastError": "injected appendEvent failure",
+            "lastFailureAt": 1796920106886,
+            "recoveredAt": null,
+            "episodes": 1,
+            "blockedTurns": 0
+          },
+          "recovered": {
+            "degraded": false,
+            "failures": 4,
+            "lastError": "injected appendEvent failure",
+            "lastFailureAt": 1796920106886,
+            "recoveredAt": 1796920107168,
+            "episodes": 1,
+            "blockedTurns": 0
+          }
+        },
+        "apiAfterRestart": {
+          "degraded": false,
+          "failures": 0,
+          "lastError": null,
+          "lastFailureAt": null,
+          "recoveredAt": null,
+          "episodes": 0,
+          "blockedTurns": 0
+        },
+        "dbBeforeRestart": {
+          "degraded": false,
+          "failures": 4,
+          "lastError": "injected appendEvent failure",
+          "lastFailureAt": 1796920106886,
+          "recoveredAt": 1796920107168,
+          "episodes": 1,
+          "blockedTurns": 0
+        },
+        "dbAfterRestart": {
+          "degraded": false,
+          "failures": 4,
+          "lastError": "injected appendEvent failure",
+          "lastFailureAt": 1796920106886,
+          "recoveredAt": 1796920107168,
+          "episodes": 1,
+          "blockedTurns": 0
+        },
+        "projection": {
+          "complete": true,
+          "appliedSeq": 33,
+          "missingSeqs": [],
+          "unapplied": [],
+          "reasons": [],
+          "mergedTurns": 0
+        }
+      }
+    },
+    {
+      "name": "L2 未恢复就重启：API 计数器归零（不能用来判断受损），库里的 degraded=true 才是那次的记录",
+      "pass": true,
+      "ms": 900,
+      "detail": {
+        "pass": true,
+        "statusBefore": "DISCUSSING",
+        "inProcess": {
+          "degraded": true,
+          "failures": 5,
+          "lastError": "injected appendEvents failure",
+          "lastFailureAt": 1796920108871,
+          "recoveredAt": null,
+          "episodes": 1,
+          "blockedTurns": 0
+        },
+        "apiAfterRestart": {
+          "degraded": false,
+          "failures": 0,
+          "lastError": null,
+          "lastFailureAt": null,
+          "recoveredAt": null,
+          "episodes": 0,
+          "blockedTurns": 0
+        },
+        "statusAfterRestart": "ERROR",
+        "stopAfterRestart": {
+          "reason": "process_restart",
+          "code": "process_restart",
+          "at": 1796920109207,
+          "detail": null
+        },
+        "projection": {
+          "complete": false,
+          "appliedSeq": 20,
+          "missingSeqs": [
+            6,
+            7,
+            8,
+            9
+          ],
+          "unapplied": [],
+          "reasons": [
+            "event_gap",
+            "text_divergence"
+          ],
+          "mergedTurns": 0
+        },
+        "dbWhileDegraded": {
+          "degraded": true,
+          "failures": 4,
+          "lastError": "injected appendEvent failure",
+          "lastFailureAt": 1796920108657,
+          "recoveredAt": null,
+          "episodes": 1,
+          "blockedTurns": 0
+        },
+        "dbAfterRestart": {
+          "degraded": false,
+          "failures": 0,
+          "lastError": null,
+          "lastFailureAt": null,
+          "recoveredAt": null,
+          "episodes": 0,
+          "blockedTurns": 0
+        },
+        "meetingEndInDb": {
+          "stop": {
+            "reason": "process_restart",
+            "code": "process_restart",
+            "at": 1796920109207,
+            "detail": null
+          },
+          "blockedTurns": 0
+        }
+      }
+    },
+    {
+      "name": "L3 blockedTurns 只属于本进程：结束时会话仍降级则连事件流都没有它，重启后归零",
+      "pass": true,
+      "ms": 1956,
+      "detail": {
+        "pass": true,
+        "blockedTurnsInProcess": 2,
+        "blockedTurnsInEvent": 0,
+        "stopReasonBeforeRestart": "persistence_degraded",
+        "inProcessPersistence": {
+          "degraded": true,
+          "failures": 57,
+          "lastError": "injected saveMeeting failure",
+          "lastFailureAt": 1796920111002,
+          "recoveredAt": null,
+          "episodes": 1,
+          "blockedTurns": 2
+        },
+        "apiAfterRestart": {
+          "degraded": false,
+          "failures": 0,
+          "lastError": null,
+          "lastFailureAt": null,
+          "recoveredAt": null,
+          "episodes": 0,
+          "blockedTurns": 0
+        },
+        "meetingEndInDb": {
+          "before": false,
+          "after": false
+        },
+        "seqBefore": 4,
+        "seqAfter": 10,
+        "statusAfterRestart": "ERROR",
+        "projectionAfterRestart": {
+          "complete": false,
+          "appliedSeq": 10,
+          "missingSeqs": [],
+          "unapplied": [],
+          "reasons": [
+            "turns_mismatch"
+          ],
+          "mergedTurns": 2
+        }
+      }
+    }
+  ]
+}

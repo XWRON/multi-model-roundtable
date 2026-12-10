@@ -1,0 +1,877 @@
+{
+  "runAt": "2026-12-10T16:27:07.612Z",
+  "suite": "m2-adapter",
+  "total": 37,
+  "passed": 37,
+  "failed": 0,
+  "results": [
+    {
+      "name": "A1 Usage 归一化：完整 / 缺输入 / 缺输出 / 缺失 / 类型异常 / 真实 0",
+      "pass": true,
+      "ms": 0,
+      "detail": {
+        "pass": true,
+        "full": {
+          "inputTokens": 10,
+          "outputTokens": 5,
+          "cachedInputTokens": null,
+          "totalTokens": 15,
+          "cost": null
+        },
+        "partialIn": null,
+        "partialOut": null,
+        "none": null,
+        "badType": null,
+        "zero": {
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "cachedInputTokens": null,
+          "totalTokens": 0,
+          "cost": null
+        },
+        "note": "partial 一律 null；真实 0 保留 0（0 是事实，缺失才是未知）"
+      }
+    },
+    {
+      "name": "A2 费用：有 usage+价目→实数；usage 缺失→usage_missing；无价目→price_unknown",
+      "pass": true,
+      "ms": 0,
+      "detail": {
+        "pass": true,
+        "priced": {
+          "cost": 0.15,
+          "reason": null
+        },
+        "missing": {
+          "cost": null,
+          "reason": "usage_missing"
+        },
+        "unknownPrice": {
+          "cost": null,
+          "reason": "price_unknown"
+        },
+        "zeroUsage": {
+          "cost": 0
+        },
+        "priceTableKeys": [
+          "deepseek-flash",
+          "deepseek-v4-pro",
+          "qwen3.8-flash"
+        ]
+      }
+    },
+    {
+      "name": "A3 错误归一化：401/403/404/429/400 模型名/500/HTML/网络",
+      "pass": true,
+      "ms": 1,
+      "detail": {
+        "pass": true,
+        "s401": "auth_failed",
+        "s403": "auth_failed",
+        "s404model": "invalid_model",
+        "s429": "rate_limited",
+        "s400model": "invalid_model",
+        "s500": "upstream_5xx",
+        "html": "upstream_5xx",
+        "htmlMessage": "上游返回 500",
+        "network": "network_error"
+      }
+    },
+    {
+      "name": "A4 脱敏：sk- / Bearer / api_key 三类模式都打码",
+      "pass": true,
+      "ms": 0,
+      "detail": {
+        "pass": true,
+        "scrubbed": "key=[REDACTED]; Authorization: Bearer [REDACTED]; api_key=[REDACTED]"
+      }
+    },
+    {
+      "name": "A5 /api/models 不含任何凭据（字段名与值都查）",
+      "pass": true,
+      "ms": 18,
+      "detail": {
+        "pass": true,
+        "http": 200,
+        "keys": [
+          "models",
+          "id",
+          "name",
+          "vendor",
+          "providerType",
+          "channel",
+          "model",
+          "billing",
+          "currency",
+          "priceStatus",
+          "source",
+          "note",
+          "capabilities",
+          "streaming",
+          "value",
+          "status",
+          "cancellation",
+          "usage",
+          "usageCachedTokens",
+          "structuredOutput",
+          "toolCalling",
+          "contextWindow",
+          "priceKnown",
+          "imageInput",
+          "reasoningTokensExposed",
+          "capabilityRecord",
+          "modelId",
+          "caps",
+          "evidence",
+          "measured",
+          "configured"
+        ],
+        "containsKeyValue": false
+      }
+    },
+    {
+      "name": "A6 端到端：无 usage / 缺输入 token → 账本 cost=null + usage_missing（不补 0）",
+      "pass": true,
+      "ms": 1154,
+      "detail": {
+        "pass": true,
+        "noUsage": {
+          "cost": null,
+          "reason": "usage_missing",
+          "usage": null,
+          "status": "COMPLETED"
+        },
+        "partialUsage": {
+          "cost": null,
+          "reason": "usage_missing",
+          "usage": null,
+          "status": "COMPLETED"
+        }
+      }
+    },
+    {
+      "name": "A7 端到端：完整 usage + 有价目 → cost 仍是数字（原有行为不破）",
+      "pass": true,
+      "ms": 575,
+      "detail": {
+        "pass": true,
+        "turn": {
+          "cost": 0.0000366,
+          "costReason": null,
+          "usage": {
+            "inputTokens": 180,
+            "outputTokens": 16,
+            "cachedInputTokens": null,
+            "totalTokens": 196,
+            "cost": null
+          }
+        }
+      }
+    },
+    {
+      "name": "A8 无隐式重试：上游请求数 === Turn 数",
+      "pass": true,
+      "ms": 3373,
+      "detail": {
+        "pass": true,
+        "upstreamRequests": 4,
+        "turns": 4
+      }
+    },
+    {
+      "name": "A9 HTML 错误页：code=upstream_5xx，message 不含标签",
+      "pass": true,
+      "ms": 13,
+      "detail": {
+        "pass": true,
+        "agentStatus": "error",
+        "turnError": {
+          "code": "upstream_5xx",
+          "message": "厂商服务异常"
+        },
+        "meetingStatus": "ERROR"
+      }
+    },
+    {
+      "name": "A10 content-only：多 Chunk 不丢、不重、不乱序",
+      "pass": true,
+      "ms": 526,
+      "detail": {
+        "pass": true,
+        "chars": 54,
+        "chunks": 16,
+        "contentChunks": 16,
+        "finishReason": null
+      }
+    },
+    {
+      "name": "A11 reasoning_content 在前、content 在后：只展示 content，推理不外泄",
+      "pass": true,
+      "ms": 469,
+      "detail": {
+        "pass": true,
+        "text": "答一 答二 答三 ",
+        "reasoningChars": 12,
+        "finishReason": "stop",
+        "meetingStatus": "COMPLETED",
+        "agentText": "答一 答二 答三 "
+      }
+    },
+    {
+      "name": "A12 只有 reasoning_content、content 为空 + length：明确失败，但 Usage 仍记账",
+      "pass": true,
+      "ms": 359,
+      "detail": {
+        "pass": true,
+        "record": {
+          "text": "",
+          "reasoningChars": 16,
+          "finishReason": "length"
+        },
+        "turn": {
+          "status": "error",
+          "error": {
+            "code": "provider_error",
+            "message": "模型只返回内部推理，且输出被长度限制截断，未返回可见正文"
+          },
+          "usage": {
+            "inputTokens": 120,
+            "outputTokens": 12,
+            "cachedInputTokens": null,
+            "totalTokens": 132,
+            "cost": null
+          },
+          "cost": null,
+          "costReason": "price_unknown"
+        }
+      }
+    },
+    {
+      "name": "A13 content 为空、正常 stop：不伪装成功，Usage 保留、费用不补 0",
+      "pass": true,
+      "ms": 93,
+      "detail": {
+        "pass": true,
+        "record": {
+          "text": "",
+          "reasoningChars": 0,
+          "finishReason": "stop"
+        },
+        "turn": {
+          "status": "error",
+          "error": {
+            "code": "provider_error",
+            "message": "模型未返回可见正文"
+          },
+          "usage": {
+            "inputTokens": 120,
+            "outputTokens": 12,
+            "cachedInputTokens": null,
+            "totalTokens": 132,
+            "cost": null
+          },
+          "cost": null,
+          "costReason": "price_unknown"
+        }
+      }
+    },
+    {
+      "name": "A14 finish_reason=length 但有可见正文：记录截断，Turn 仍 done",
+      "pass": true,
+      "ms": 282,
+      "detail": {
+        "pass": true,
+        "text": "半句一 半句二 半句三 ",
+        "finishReason": "length",
+        "meetingStatus": "COMPLETED",
+        "turnStatus": "done"
+      }
+    },
+    {
+      "name": "A15 上游中途断开：network_error，已收到的正文保留",
+      "pass": true,
+      "ms": 207,
+      "detail": {
+        "pass": true,
+        "record": {
+          "text": "断开前 第二段 ",
+          "error": {
+            "code": "network_error",
+            "message": "模型连接失败或在完成前中断"
+          },
+          "aborted": false
+        },
+        "meetingStatus": "ERROR",
+        "turnError": {
+          "code": "network_error",
+          "message": "模型连接失败或在完成前中断"
+        }
+      }
+    },
+    {
+      "name": "A16 用户主动中止：aborted=true、保留部分正文、不误报 error",
+      "pass": true,
+      "ms": 152,
+      "detail": {
+        "pass": true,
+        "textChars": 6,
+        "aborted": true,
+        "error": null,
+        "abortAt": 7328.266,
+        "closedAt": 7329.1229
+      }
+    },
+    {
+      "name": "A17 同一会议内 reasoning-only 失败不污染正常模型",
+      "pass": true,
+      "ms": 572,
+      "detail": {
+        "pass": true,
+        "bad": {
+          "status": "error",
+          "error": {
+            "code": "provider_error",
+            "message": "模型只返回内部推理，且输出被长度限制截断，未返回可见正文"
+          }
+        },
+        "good": {
+          "status": "done",
+          "chars": 54,
+          "error": null
+        },
+        "meetingStatus": "COMPLETED"
+      }
+    },
+    {
+      "name": "A18 finish_reason=content_filter：异常结束有明确文案，不冒充普通空正文",
+      "pass": true,
+      "ms": 79,
+      "detail": {
+        "pass": true,
+        "record": {
+          "text": "",
+          "finishReason": "content_filter"
+        },
+        "turn": {
+          "error": {
+            "code": "provider_error",
+            "message": "模型因内容过滤未返回可见正文"
+          },
+          "usage": {
+            "inputTokens": 120,
+            "outputTokens": 12,
+            "cachedInputTokens": null,
+            "totalTokens": 132,
+            "cost": null
+          }
+        }
+      }
+    },
+    {
+      "name": "A19 有正文、有 [DONE]、无 finish_reason：协议完成，正常 done",
+      "pass": true,
+      "ms": 171,
+      "detail": {
+        "pass": true,
+        "record": {
+          "done": true,
+          "protocolComplete": true,
+          "finishKind": "missing",
+          "error": null
+        },
+        "turn": {
+          "status": "done",
+          "error": null
+        }
+      }
+    },
+    {
+      "name": "A20 有正文但无协议结束标记：失败，保留正文与 Usage",
+      "pass": true,
+      "ms": 203,
+      "detail": {
+        "pass": true,
+        "record": {
+          "done": false,
+          "error": {
+            "code": "network_error",
+            "message": "模型连接失败或在完成前中断"
+          },
+          "text": "前缀一 前缀二 "
+        },
+        "turn": {
+          "status": "error",
+          "error": {
+            "code": "network_error",
+            "message": "模型连接失败或在完成前中断"
+          },
+          "usage": {
+            "inputTokens": 120,
+            "outputTokens": 12,
+            "cachedInputTokens": null,
+            "totalTokens": 132,
+            "cost": null
+          },
+          "cost": 0.000144
+        }
+      }
+    },
+    {
+      "name": "A21 无正文且无协议结束标记：失败，不产生 agent_done",
+      "pass": true,
+      "ms": 93,
+      "detail": {
+        "pass": true,
+        "record": {
+          "done": false,
+          "error": {
+            "code": "network_error",
+            "message": "模型连接失败或在完成前中断"
+          }
+        },
+        "turn": {
+          "status": "error",
+          "error": {
+            "code": "network_error",
+            "message": "模型连接失败或在完成前中断"
+          },
+          "usage": {
+            "inputTokens": 120,
+            "outputTokens": 12,
+            "cachedInputTokens": null,
+            "totalTokens": 132,
+            "cost": null
+          }
+        }
+      }
+    },
+    {
+      "name": "A22 结束标记重复：只完成一次，不重复发终态",
+      "pass": true,
+      "ms": 169,
+      "detail": {
+        "pass": true,
+        "record": {
+          "done": true,
+          "text": "双标记 "
+        },
+        "turns": 1,
+        "turnCount": 1
+      }
+    },
+    {
+      "name": "A23 content_filter + 正文：不得 agent_done，正文/Usage/费用保留",
+      "pass": true,
+      "ms": 157,
+      "detail": {
+        "pass": true,
+        "record": {
+          "finishKind": "abnormal",
+          "text": "过滤前正文 "
+        },
+        "turn": {
+          "status": "error",
+          "error": {
+            "code": "provider_error",
+            "message": "模型因内容过滤中止，已保留已生成正文"
+          },
+          "usage": {
+            "inputTokens": 120,
+            "outputTokens": 12,
+            "cachedInputTokens": null,
+            "totalTokens": 132,
+            "cost": null
+          },
+          "cost": 0.000144
+        }
+      }
+    },
+    {
+      "name": "A24 厂商 aborted + 正文：与用户中止区分，判失败且保留正文",
+      "pass": true,
+      "ms": 172,
+      "detail": {
+        "pass": true,
+        "record": {
+          "finishReason": "aborted",
+          "finishKind": "abnormal",
+          "aborted": false,
+          "text": "厂商中止前正文 "
+        },
+        "turn": {
+          "status": "error",
+          "error": {
+            "code": "provider_error",
+            "message": "模型被厂商中止，未正常完成本轮回答"
+          },
+          "cost": 0.000144
+        },
+        "model": "mock-vendor-aborted"
+      }
+    },
+    {
+      "name": "A25 insufficient_system_resource：资源不足不得判成功",
+      "pass": true,
+      "ms": 170,
+      "detail": {
+        "pass": true,
+        "record": {
+          "finishKind": "abnormal",
+          "text": "资源不足前正文 "
+        },
+        "turn": {
+          "status": "error",
+          "error": {
+            "code": "provider_error",
+            "message": "厂商资源不足，模型未正常完成本轮回答"
+          },
+          "usage": {
+            "inputTokens": 120,
+            "outputTokens": 12,
+            "cachedInputTokens": null,
+            "totalTokens": 132,
+            "cost": null
+          }
+        }
+      }
+    },
+    {
+      "name": "A26 未知 finish_reason + 正文：保守判失败，不把未知当 stop",
+      "pass": true,
+      "ms": 171,
+      "detail": {
+        "pass": true,
+        "record": {
+          "finishKind": "abnormal",
+          "finishReason": "provider_specific_stop",
+          "text": "未知结束前正文 "
+        },
+        "turn": {
+          "status": "error",
+          "error": {
+            "code": "provider_error",
+            "message": "模型以非正常原因结束，未完成本轮回答"
+          }
+        }
+      }
+    },
+    {
+      "name": "A27 非正常结束 + 缺失 Usage：cost=null + usage_missing，不补 0",
+      "pass": true,
+      "ms": 154,
+      "detail": {
+        "pass": true,
+        "record": {
+          "finishKind": "abnormal",
+          "usage": null,
+          "text": "过滤无用量 "
+        },
+        "turn": {
+          "status": "error",
+          "usage": null,
+          "cost": null,
+          "costReason": "usage_missing"
+        }
+      }
+    },
+    {
+      "name": "A28 完整 Usage 后的部分 Usage 尾帧：不得把完整记录覆盖成 null",
+      "pass": true,
+      "ms": 60,
+      "detail": {
+        "pass": true,
+        "usage": {
+          "inputTokens": 120,
+          "outputTokens": 12,
+          "cachedInputTokens": null,
+          "totalTokens": 132,
+          "cost": null
+        },
+        "text": "用量完整 "
+      }
+    },
+    {
+      "name": "A29 keep-alive Socket：连续/并发请求后 close 监听器不累积",
+      "pass": true,
+      "ms": 1396,
+      "detail": {
+        "pass": true,
+        "sequential": 20,
+        "concurrent": 8,
+        "maxCloseListeners": 0,
+        "counts": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "name": "A30 预算：单次刚好达到上限可预留，超过单次上限拒绝",
+      "pass": true,
+      "ms": 3,
+      "detail": {
+        "pass": true,
+        "exact": {
+          "ok": true,
+          "reservationId": "rsv_1",
+          "kind": "known",
+          "reservedCost": 0.000001
+        },
+        "over": {
+          "ok": false,
+          "code": "budget_exceeded",
+          "detail": {
+            "model": "mock-filter-with-content",
+            "reservedCost": 0.000001,
+            "spent": 0,
+            "alreadyReserved": 0.000001,
+            "totalBudget": 0.000001
+          }
+        },
+        "perCall": {
+          "ok": false,
+          "code": "per_call_budget_exceeded",
+          "detail": {
+            "reservedCost": 0.000001,
+            "perCallBudget": 5e-7
+          }
+        }
+      }
+    },
+    {
+      "name": "A31 预算：并发预留不重复使用同一笔剩余额度",
+      "pass": true,
+      "ms": 0,
+      "detail": {
+        "pass": true,
+        "ok": 2,
+        "blocked": 3,
+        "reserved": 0.000002,
+        "codes": [
+          "budget_exceeded",
+          "budget_exceeded",
+          "budget_exceeded"
+        ]
+      }
+    },
+    {
+      "name": "A32 预算：Usage 缺失按预留最坏情况结算，不释放成 0",
+      "pass": true,
+      "ms": 0,
+      "detail": {
+        "pass": true,
+        "reserved": 0.0003,
+        "settle": {
+          "ok": true,
+          "reservationId": "rsv_1",
+          "status": "failed",
+          "actualCost": 0.0003,
+          "settlementMode": "usage_missing_worst_case",
+          "reservedCost": 0.0003,
+          "overage": null,
+          "spent": 0.0003,
+          "reserved": 0,
+          "remaining": 0.9997
+        },
+        "spent": 0.0003
+      }
+    },
+    {
+      "name": "A33 预算：价格未知默认拒绝；显式允许时保持 unknown，不记 0 元",
+      "pass": true,
+      "ms": 1,
+      "detail": {
+        "pass": true,
+        "deny": {
+          "ok": false,
+          "code": "price_unknown",
+          "detail": {
+            "model": "no-price-model",
+            "reason": "price_unknown"
+          }
+        },
+        "r": {
+          "ok": true,
+          "reservationId": "rsv_1",
+          "kind": "unknown",
+          "reservedCost": null
+        },
+        "s": {
+          "ok": true,
+          "reservationId": "rsv_1",
+          "status": "settled",
+          "actualCost": null,
+          "settlementMode": "price_unknown_worst_case",
+          "reservedCost": null,
+          "overage": null,
+          "spent": 0,
+          "reserved": 0,
+          "remaining": 1
+        },
+        "spent": 0,
+        "unknownSettlements": 1,
+        "second": "unknown_budget_exceeded"
+      }
+    },
+    {
+      "name": "A34 预算：中止/超时保留费用，超支后阻断后续请求，预留可释放",
+      "pass": true,
+      "ms": 0,
+      "detail": {
+        "pass": true,
+        "first": {
+          "ok": true,
+          "reservationId": "rsv_1",
+          "status": "aborted",
+          "actualCost": 0.0003,
+          "settlementMode": "usage_missing_worst_case",
+          "reservedCost": 0.0003,
+          "overage": null,
+          "spent": 0.0003,
+          "reserved": 0,
+          "remaining": 0.0009
+        },
+        "second": {
+          "ok": true,
+          "reservationId": "rsv_2",
+          "status": "timed_out",
+          "actualCost": 0.0003,
+          "settlementMode": "usage_missing_worst_case",
+          "reservedCost": 0.0003,
+          "overage": null,
+          "spent": 0.0006,
+          "reserved": 0,
+          "remaining": 0.0006
+        },
+        "overrun": {
+          "ok": true,
+          "reservationId": "rsv_3",
+          "status": "settled",
+          "actualCost": 0.0007,
+          "settlementMode": "usage",
+          "reservedCost": 0.0003,
+          "overage": 0.0004,
+          "spent": 0.0013,
+          "reserved": 0.0003,
+          "remaining": 0
+        },
+        "blocked": "budget_exceeded",
+        "reconciliation": {
+          "spent": 0.0013,
+          "reserved": 0,
+          "exceeded": {
+            "code": "budget_exceeded_after_settlement",
+            "at": 1796920027239,
+            "detail": {
+              "spent": 0.0013,
+              "reserved": 0.0003,
+              "totalBudget": 0.0012
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "A35 预算对账：本地/账本/厂商账单三类证据分开保存",
+      "pass": true,
+      "ms": 1,
+      "detail": {
+        "pass": true,
+        "local": {
+          "reservationId": "rsv_1",
+          "model": "mock-filter-with-content",
+          "tag": null,
+          "kind": "known",
+          "inputTokens": 100,
+          "maxOutputTokens": 100,
+          "reservedCost": 0.0003,
+          "actualCost": 0.0003,
+          "status": "settled",
+          "reservedAt": 1796920027239,
+          "settlementMode": "usage",
+          "settledAt": 1796920027239,
+          "aborted": false,
+          "failed": false,
+          "timedOut": false
+        },
+        "ledger": {
+          "turns": [
+            {
+              "cost": 0.0003
+            }
+          ]
+        },
+        "bills": [
+          {
+            "reservationId": "rsv_1",
+            "amount": 0.0004,
+            "currency": "USD",
+            "reference": "mock-invoice",
+            "at": "2026-12-10T16:27:07.240Z"
+          }
+        ]
+      }
+    },
+    {
+      "name": "A36 服务器超时：不得伪装成用户主动 aborted",
+      "pass": true,
+      "ms": 199,
+      "detail": {
+        "agent": {
+          "status": "error",
+          "error": null,
+          "chars": 6
+        },
+        "turn": {
+          "status": "error",
+          "error": {
+            "code": "provider_error",
+            "message": "模型调用超时，未正常完成本轮回答"
+          },
+          "usage": null,
+          "cost": null
+        }
+      }
+    },
+    {
+      "name": "A37 reasoning_content 为空串时回退到别名 reasoning，且不展示推理",
+      "pass": true,
+      "ms": 171,
+      "detail": {
+        "pass": true,
+        "record": {
+          "reasoningChars": 5,
+          "text": "",
+          "finishKind": "normal"
+        },
+        "turn": {
+          "status": "error",
+          "error": {
+            "code": "provider_error",
+            "message": "模型只返回内部推理，未返回可见正文"
+          }
+        }
+      }
+    }
+  ]
+}

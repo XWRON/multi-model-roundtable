@@ -1,0 +1,204 @@
+{
+  "runAt": "2026-12-10T16:27:51.574Z",
+  "suite": "v111-cursor",
+  "total": 7,
+  "passed": 7,
+  "failed": 0,
+  "tookMs": 4033,
+  "earliestSeq": 26,
+  "snapshotSeq": 50,
+  "results": [
+    {
+      "name": "C1 没有游标 / 空字符串 / 全空白 → 200 + snapshot；显式 0 → 409",
+      "pass": true,
+      "ms": 746,
+      "detail": {
+        "pass": true,
+        "noCursor": {
+          "http": 200,
+          "firstEvent": "snapshot"
+        },
+        "emptyQuery": {
+          "http": 200,
+          "firstEvent": "snapshot"
+        },
+        "blankQuery": {
+          "http": 200,
+          "firstEvent": "snapshot"
+        },
+        "emptyHeader": {
+          "http": 200,
+          "firstEvent": "snapshot"
+        },
+        "explicitZero": {
+          "http": 409,
+          "code": "replay_unavailable"
+        },
+        "earliestSeq": 26,
+        "snapshotSeq": 50
+      }
+    },
+    {
+      "name": "C2 窗口边界：earliest-2 → 409，earliest-1 / earliest / snapshotSeq → 200",
+      "pass": true,
+      "ms": 755,
+      "detail": {
+        "pass": true,
+        "earliestSeq": 26,
+        "snapshotSeq": 50,
+        "matrix": {
+          "24": 409,
+          "25": 200,
+          "26": 200,
+          "50": 200,
+          "50+5000": 200
+        },
+        "aheadFrames": 0,
+        "requestedNumbers": {
+          "0": 409,
+          "24": 409,
+          "25": 200,
+          "50": 200
+        }
+      }
+    },
+    {
+      "name": "C3 非法游标：abc / 负数 / 小数 / 加号 → 400，reason 可区分",
+      "pass": true,
+      "ms": 8,
+      "detail": {
+        "pass": true,
+        "got": [
+          {
+            "v": "abc",
+            "http": 400,
+            "code": "invalid_last_event_id",
+            "reason": "not_integer",
+            "echoed": "abc",
+            "ok": true
+          },
+          {
+            "v": "1.5",
+            "http": 400,
+            "code": "invalid_last_event_id",
+            "reason": "not_integer",
+            "echoed": "1.5",
+            "ok": true
+          },
+          {
+            "v": "+26",
+            "http": 400,
+            "code": "invalid_last_event_id",
+            "reason": "not_integer",
+            "echoed": "+26",
+            "ok": true
+          },
+          {
+            "v": "-1",
+            "http": 400,
+            "code": "invalid_last_event_id",
+            "reason": "negative",
+            "echoed": "-1",
+            "ok": true
+          },
+          {
+            "v": "1e3",
+            "http": 400,
+            "code": "invalid_last_event_id",
+            "reason": "not_integer",
+            "echoed": "1e3",
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "C4 超出安全整数 → 400 out_of_range；安全上限本身仍可解析",
+      "pass": true,
+      "ms": 195,
+      "detail": {
+        "pass": true,
+        "huge": {
+          "value": "999999999999999999999999999999",
+          "http": 400,
+          "reason": "out_of_range"
+        },
+        "unsafe": {
+          "value": "9007199254740992",
+          "http": 400,
+          "reason": "out_of_range"
+        },
+        "maxSafe": {
+          "value": "9007199254740991",
+          "http": 200,
+          "frames": 0
+        }
+      }
+    },
+    {
+      "name": "C5 重复且矛盾 → 400 duplicate_param；相同重复按一个处理；头优先",
+      "pass": true,
+      "ms": 371,
+      "detail": {
+        "pass": true,
+        "duplicateDifferent": {
+          "http": 400,
+          "reason": "duplicate_param",
+          "echoed": [
+            "26",
+            "0"
+          ]
+        },
+        "duplicateSame": {
+          "http": 200
+        },
+        "mergedHeader": {
+          "http": 400,
+          "reason": "duplicate_param"
+        },
+        "headerPrecedence": {
+          "http": 200,
+          "firstEvent": "agent_delta"
+        },
+        "earliestSeq": 26
+      }
+    },
+    {
+      "name": "C6 409 之后的官方回落：拉 snapshot 整屏重建，从 snapshot.seq 续连零重复",
+      "pass": true,
+      "ms": 201,
+      "detail": {
+        "pass": true,
+        "http": 409,
+        "fields": [
+          "ok",
+          "code",
+          "message",
+          "lastEventId",
+          "earliestSeq",
+          "snapshotSeq"
+        ],
+        "earliestSeq": 26,
+        "snapshotSeq": 50,
+        "snapshotSeqActual": 50,
+        "eventsAfterResume": 0
+      }
+    },
+    {
+      "name": "C7 错误码与契约表一致：invalid_last_event_id 的 4 个 reason 都被声明",
+      "pass": true,
+      "ms": 6,
+      "detail": {
+        "pass": true,
+        "declaredReasons": [
+          "not_integer",
+          "negative",
+          "out_of_range",
+          "duplicate_param"
+        ],
+        "http": 400,
+        "tsHasInterface": true
+      }
+    }
+  ]
+}

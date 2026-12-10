@@ -1,0 +1,58 @@
+{"seq":1,"eventId":"evt_m1_mxanvy42_1","meetingId":"m1_mxanvy42","type":"meeting_created","at":1796490210683,"topic":"前端样本：两步建会","agents":["mockA","mockB"],"maxRounds":2,"budget":{"active":true,"currency":"USD","amount":0.5,"spent":0,"remaining":0.5,"unknownTurns":0,"unknownCostNote":null,"exceeded":null}}
+{"seq":2,"eventId":"evt_m1_mxanvy42_2","meetingId":"m1_mxanvy42","type":"budget_warning","at":1796490210684,"code":"unknown_cost_default_cap_applied","message":"只设置了 USD 金额预算，但 2 个模型无核验价目；已对它们施加默认上限（每模型 1 次调用），不计入金额预算","affected":["mockA","mockB"],"appliedPolicy":{"mode":"call_cap","maxCallsPerParticipant":1,"maxTokensTotal":null,"explicit":false,"budgetActive":true}}
+{"seq":3,"eventId":"evt_m1_mxanvy42_3","meetingId":"m1_mxanvy42","type":"round_start","at":1796490210684,"round":1}
+{"seq":4,"eventId":"evt_m1_mxanvy42_4","meetingId":"m1_mxanvy42","type":"turn_start","at":1796490210685,"agentId":"mockA","turnId":"trn_m1_mxanvy42_mockA_1","round":1,"turnCount":1}
+{"seq":5,"eventId":"evt_m1_mxanvy42_5","meetingId":"m1_mxanvy42","type":"turn_start","at":1796490210686,"agentId":"mockB","turnId":"trn_m1_mxanvy42_mockB_1","round":1,"turnCount":1}
+{"seq":6,"eventId":"evt_m1_mxanvy42_6","meetingId":"m1_mxanvy42","type":"meeting_paused","at":1796490210704,"inFlight":["mockA","mockB"],"waiting":0,"note":"在飞 turn 继续，不再起新 turn"}
+{"seq":7,"eventId":"evt_m1_mxanvy42_7","meetingId":"m1_mxanvy42","type":"agent_delta","at":1796490210726,"agentId":"mockA","turnId":"trn_m1_mxanvy42_mockA_1","text":"甲0 ","round":1}
+{"seq":8,"eventId":"evt_m1_mxanvy42_8","meetingId":"m1_mxanvy42","type":"agent_delta","at":1796490210759,"agentId":"mockA","turnId":"trn_m1_mxanvy42_mockA_1","text":"甲1 ","round":1}
+{"seq":9,"eventId":"evt_m1_mxanvy42_9","meetingId":"m1_mxanvy42","type":"agent_delta","at":1796490210759,"agentId":"mockB","turnId":"trn_m1_mxanvy42_mockB_1","text":"乙0 ","round":1}
+{"seq":10,"eventId":"evt_m1_mxanvy42_10","meetingId":"m1_mxanvy42","type":"agent_delta","at":1796490210781,"agentId":"mockA","turnId":"trn_m1_mxanvy42_mockA_1","text":"甲2 ","round":1}
+{"seq":11,"eventId":"evt_m1_mxanvy42_11","meetingId":"m1_mxanvy42","type":"agent_delta","at":1796490210804,"agentId":"mockA","turnId":"trn_m1_mxanvy42_mockA_1","text":"甲3 ","round":1}
+{"seq":12,"eventId":"evt_m1_mxanvy42_12","meetingId":"m1_mxanvy42","type":"agent_delta","at":1796490210813,"agentId":"mockB","turnId":"trn_m1_mxanvy42_mockB_1","text":"乙1 ","round":1}
+{"seq":13,"eventId":"evt_m1_mxanvy42_13","meetingId":"m1_mxanvy42","type":"agent_delta","at":1796490210825,"agentId":"mockA","turnId":"trn_m1_mxanvy42_mockA_1","text":"甲4 ","round":1}
+{"seq":14,"eventId":"evt_m1_mxanvy42_14","meetingId":"m1_mxanvy42","type":"agent_delta","at":1796490210859,"agentId":"mockA","turnId":"trn_m1_mxanvy42_mockA_1","text":"甲5 ","round":1}
+{"seq":15,"eventId":"evt_m1_mxanvy42_15","meetingId":"m1_mxanvy42","type":"agent_delta","at":1796490210870,"agentId":"mockB","turnId":"trn_m1_mxanvy42_mockB_1","text":"乙2 ","round":1}
+{"seq":16,"eventId":"evt_m1_mxanvy42_16","meetingId":"m1_mxanvy42","type":"agent_delta","at":1796490210881,"agentId":"mockA","turnId":"trn_m1_mxanvy42_mockA_1","text":"甲6 ","round":1}
+{"seq":17,"eventId":"evt_m1_mxanvy42_17","meetingId":"m1_mxanvy42","type":"agent_delta","at":1796490210912,"agentId":"mockA","turnId":"trn_m1_mxanvy42_mockA_1","text":"甲7 ","round":1}
+{"seq":18,"eventId":"evt_m1_mxanvy42_18","meetingId":"m1_mxanvy42","type":"agent_delta","at":1796490210925,"agentId":"mockB","turnId":"trn_m1_mxanvy42_mockB_1","text":"乙3 ","round":1}
+{"seq":19,"eventId":"evt_m1_mxanvy42_19","meetingId":"m1_mxanvy42","type":"agent_delta","at":1796490210937,"agentId":"mockA","turnId":"trn_m1_mxanvy42_mockA_1","text":"甲8 ","round":1}
+{"seq":20,"eventId":"evt_m1_mxanvy42_20","meetingId":"m1_mxanvy42","type":"agent_delta","at":1796490210959,"agentId":"mockA","turnId":"trn_m1_mxanvy42_mockA_1","text":"甲9 ","round":1}
+{"seq":21,"eventId":"evt_m1_mxanvy42_21","meetingId":"m1_mxanvy42","type":"agent_delta","at":1796490210986,"agentId":"mockB","turnId":"trn_m1_mxanvy42_mockB_1","text":"乙4 ","round":1}
+{"seq":22,"eventId":"evt_m1_mxanvy42_22","meetingId":"m1_mxanvy42","type":"agent_delta","at":1796490210986,"agentId":"mockA","turnId":"trn_m1_mxanvy42_mockA_1","text":"甲10 ","round":1}
+{"seq":23,"eventId":"evt_m1_mxanvy42_23","meetingId":"m1_mxanvy42","type":"agent_delta","at":1796490211017,"agentId":"mockA","turnId":"trn_m1_mxanvy42_mockA_1","text":"甲11 ","round":1}
+{"seq":24,"eventId":"evt_m1_mxanvy42_24","meetingId":"m1_mxanvy42","type":"agent_delta","at":1796490211048,"agentId":"mockA","turnId":"trn_m1_mxanvy42_mockA_1","text":"甲12 ","round":1}
+{"seq":25,"eventId":"evt_m1_mxanvy42_25","meetingId":"m1_mxanvy42","type":"agent_delta","at":1796490211048,"agentId":"mockB","turnId":"trn_m1_mxanvy42_mockB_1","text":"乙5 ","round":1}
+{"seq":26,"eventId":"evt_m1_mxanvy42_26","meetingId":"m1_mxanvy42","type":"agent_delta","at":1796490211069,"agentId":"mockA","turnId":"trn_m1_mxanvy42_mockA_1","text":"甲13 ","round":1}
+{"seq":27,"eventId":"evt_m1_mxanvy42_27","meetingId":"m1_mxanvy42","type":"agent_delta","at":1796490211097,"agentId":"mockA","turnId":"trn_m1_mxanvy42_mockA_1","text":"甲14 ","round":1}
+{"seq":28,"eventId":"evt_m1_mxanvy42_28","meetingId":"m1_mxanvy42","type":"agent_delta","at":1796490211103,"agentId":"mockB","turnId":"trn_m1_mxanvy42_mockB_1","text":"乙6 ","round":1}
+{"seq":29,"eventId":"evt_m1_mxanvy42_29","meetingId":"m1_mxanvy42","type":"agent_delta","at":1796490211130,"agentId":"mockA","turnId":"trn_m1_mxanvy42_mockA_1","text":"甲15 ","round":1}
+{"seq":30,"eventId":"evt_m1_mxanvy42_30","meetingId":"m1_mxanvy42","type":"agent_done","at":1796490211158,"agentId":"mockA","turnId":"trn_m1_mxanvy42_mockA_1","round":1,"chars":54,"ttftMs":41,"totalMs":472,"abortLatencyMs":null,"usage":{"inputTokens":180,"outputTokens":16,"cachedInputTokens":0,"totalTokens":196,"cost":null},"cost":null,"costReason":"price_unknown","costCurrency":null}
+{"seq":31,"eventId":"evt_m1_mxanvy42_31","meetingId":"m1_mxanvy42","type":"agent_delta","at":1796490211159,"agentId":"mockB","turnId":"trn_m1_mxanvy42_mockB_1","text":"乙7 ","round":1}
+{"seq":32,"eventId":"evt_m1_mxanvy42_32","meetingId":"m1_mxanvy42","type":"agent_delta","at":1796490211225,"agentId":"mockB","turnId":"trn_m1_mxanvy42_mockB_1","text":"乙8 ","round":1}
+{"seq":33,"eventId":"evt_m1_mxanvy42_33","meetingId":"m1_mxanvy42","type":"agent_delta","at":1796490211283,"agentId":"mockB","turnId":"trn_m1_mxanvy42_mockB_1","text":"乙9 ","round":1}
+{"seq":34,"eventId":"evt_m1_mxanvy42_34","meetingId":"m1_mxanvy42","type":"agent_delta","at":1796490211347,"agentId":"mockB","turnId":"trn_m1_mxanvy42_mockB_1","text":"乙10 ","round":1}
+{"seq":35,"eventId":"evt_m1_mxanvy42_35","meetingId":"m1_mxanvy42","type":"agent_delta","at":1796490211404,"agentId":"mockB","turnId":"trn_m1_mxanvy42_mockB_1","text":"乙11 ","round":1}
+{"seq":36,"eventId":"evt_m1_mxanvy42_36","meetingId":"m1_mxanvy42","type":"agent_delta","at":1796490211468,"agentId":"mockB","turnId":"trn_m1_mxanvy42_mockB_1","text":"乙12 ","round":1}
+{"seq":37,"eventId":"evt_m1_mxanvy42_37","meetingId":"m1_mxanvy42","type":"agent_delta","at":1796490211524,"agentId":"mockB","turnId":"trn_m1_mxanvy42_mockB_1","text":"乙13 ","round":1}
+{"seq":38,"eventId":"evt_m1_mxanvy42_38","meetingId":"m1_mxanvy42","type":"agent_delta","at":1796490211581,"agentId":"mockB","turnId":"trn_m1_mxanvy42_mockB_1","text":"乙14 ","round":1}
+{"seq":39,"eventId":"evt_m1_mxanvy42_39","meetingId":"m1_mxanvy42","type":"agent_delta","at":1796490211637,"agentId":"mockB","turnId":"trn_m1_mxanvy42_mockB_1","text":"乙15 ","round":1}
+{"seq":40,"eventId":"evt_m1_mxanvy42_40","meetingId":"m1_mxanvy42","type":"agent_delta","at":1796490211702,"agentId":"mockB","turnId":"trn_m1_mxanvy42_mockB_1","text":"乙16 ","round":1}
+{"seq":41,"eventId":"evt_m1_mxanvy42_41","meetingId":"m1_mxanvy42","type":"agent_delta","at":1796490211757,"agentId":"mockB","turnId":"trn_m1_mxanvy42_mockB_1","text":"乙17 ","round":1}
+{"seq":42,"eventId":"evt_m1_mxanvy42_42","meetingId":"m1_mxanvy42","type":"agent_delta","at":1796490211812,"agentId":"mockB","turnId":"trn_m1_mxanvy42_mockB_1","text":"乙18 ","round":1}
+{"seq":43,"eventId":"evt_m1_mxanvy42_43","meetingId":"m1_mxanvy42","type":"agent_delta","at":1796490211869,"agentId":"mockB","turnId":"trn_m1_mxanvy42_mockB_1","text":"乙19 ","round":1}
+{"seq":44,"eventId":"evt_m1_mxanvy42_44","meetingId":"m1_mxanvy42","type":"agent_delta","at":1796490211925,"agentId":"mockB","turnId":"trn_m1_mxanvy42_mockB_1","text":"乙20 ","round":1}
+{"seq":45,"eventId":"evt_m1_mxanvy42_45","meetingId":"m1_mxanvy42","type":"agent_delta","at":1796490211981,"agentId":"mockB","turnId":"trn_m1_mxanvy42_mockB_1","text":"乙21 ","round":1}
+{"seq":46,"eventId":"evt_m1_mxanvy42_46","meetingId":"m1_mxanvy42","type":"agent_delta","at":1796490212045,"agentId":"mockB","turnId":"trn_m1_mxanvy42_mockB_1","text":"乙22 ","round":1}
+{"seq":47,"eventId":"evt_m1_mxanvy42_47","meetingId":"m1_mxanvy42","type":"agent_delta","at":1796490212108,"agentId":"mockB","turnId":"trn_m1_mxanvy42_mockB_1","text":"乙23 ","round":1}
+{"seq":48,"eventId":"evt_m1_mxanvy42_48","meetingId":"m1_mxanvy42","type":"agent_delta","at":1796490212168,"agentId":"mockB","turnId":"trn_m1_mxanvy42_mockB_1","text":"乙24 ","round":1}
+{"seq":49,"eventId":"evt_m1_mxanvy42_49","meetingId":"m1_mxanvy42","type":"agent_delta","at":1796490212232,"agentId":"mockB","turnId":"trn_m1_mxanvy42_mockB_1","text":"乙25 ","round":1}
+{"seq":50,"eventId":"evt_m1_mxanvy42_50","meetingId":"m1_mxanvy42","type":"agent_done","at":1796490212291,"agentId":"mockB","turnId":"trn_m1_mxanvy42_mockB_1","round":1,"chars":94,"ttftMs":73,"totalMs":1604,"abortLatencyMs":null,"usage":{"inputTokens":180,"outputTokens":26,"cachedInputTokens":0,"totalTokens":206,"cost":null},"cost":null,"costReason":"price_unknown","costCurrency":null}
+{"seq":51,"eventId":"evt_m1_mxanvy42_51","meetingId":"m1_mxanvy42","type":"round_end","at":1796490212291,"round":1}
+{"seq":52,"eventId":"evt_m1_mxanvy42_52","meetingId":"m1_mxanvy42","type":"turn_gated","at":1796490212291,"waiting":1}
+{"seq":53,"eventId":"evt_m1_mxanvy42_53","meetingId":"m1_mxanvy42","type":"agent_skipped","at":1796490213107,"agentId":"mockB","round":2,"reason":"user_skip","scope":"next_round"}
+{"seq":54,"eventId":"evt_m1_mxanvy42_54","meetingId":"m1_mxanvy42","type":"meeting_resumed","at":1796490213109,"restoredStatus":"DISCUSSING","released":1}
+{"seq":55,"eventId":"evt_m1_mxanvy42_55","meetingId":"m1_mxanvy42","type":"round_start","at":1796490213109,"round":2}
+{"seq":56,"eventId":"evt_m1_mxanvy42_56","meetingId":"m1_mxanvy42","type":"agent_skipped","at":1796490213109,"agentId":"mockA","round":2,"reason":"unknown_cost_call_cap_reached","detail":{"participantId":"mockA","used":1,"cap":1}}
+{"seq":57,"eventId":"evt_m1_mxanvy42_57","meetingId":"m1_mxanvy42","type":"round_end","at":1796490213109,"round":2}
+{"seq":58,"eventId":"evt_m1_mxanvy42_58","meetingId":"m1_mxanvy42","type":"meeting_end","at":1796490213109,"status":"COMPLETED","stop":null,"doneTurns":2,"abortedTurns":0,"errorTurns":0,"blockedTurns":0,"ledger":{"byCurrency":{"USD":{"knownCost":0,"turns":0,"budget":0.5,"remaining":0.5}},"unknown":{"turns":2,"inputTokens":360,"outputTokens":42,"reasons":{"price_unknown":2},"costIsZero":false},"budget":{"active":true,"amount":0.5,"currency":"USD","onExceed":"stop_new_turns","unknownPolicy":{"mode":"call_cap","maxCallsPerParticipant":1,"maxTokensTotal":null,"explicit":false,"budgetActive":true},"inScope":[],"outOfScope":[],"unknownModels":["mockA","mockB"]},"calls":{"mockA":1,"mockB":1},"exceeded":null},"costUnknownTurns":2}

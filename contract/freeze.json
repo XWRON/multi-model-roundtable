@@ -1,0 +1,15 @@
+{
+  "contractVersion": "1.1.5",
+  "revision": "model-onboarding",
+  "frozenAt": "2026-12-09T22:10:00+08:00",
+  "frozenBy": "负责人批准 v1.1.5 提案（模型接入向导：厂商 → 模型 → API Key）",
+  "note": "冻结后不得修改接口。确需变更必须走新的 revision 并在变更清单里写明原因与影响。",
+  "files": {
+    "contract/contract.json": "46df7eb416428542cdfebb8ba1225d6dc1c7d5b089b8b7759908156f93e60f15",
+    "contract/roundtable.types.ts": "257035ffac94b892a82ff8ccb1c53df80cb6ba31f0cb2ac310fb589165647e26"
+  },
+  "notCovered": [
+    "phase05/src/**（实现可以改进，只要不偏离本契约）",
+    "contract/fixtures/**（样本可重录；manifest 带 capturedAt）"
+  ]
+}

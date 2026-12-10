@@ -1,0 +1,215 @@
+{
+  "runAt": "2026-12-10T16:28:20.257Z",
+  "suite": "v111-projection-incomplete",
+  "total": 8,
+  "passed": 8,
+  "failed": 0,
+  "tookMs": 2012,
+  "results": [
+    {
+      "name": "I1 残缺投影自证：complete=false、appliedSeq=坏事件前一条、unapplied 指向该条",
+      "pass": true,
+      "ms": 0,
+      "detail": {
+        "pass": true,
+        "status": "COMPLETED",
+        "seq": 6,
+        "ghostSeq": 7,
+        "maxEventSeq": 22,
+        "projection": {
+          "complete": false,
+          "appliedSeq": 6,
+          "missingSeqs": [],
+          "unapplied": [
+            {
+              "seq": 7,
+              "type": "agent_delta",
+              "reason": "unknown_agent"
+            }
+          ],
+          "reasons": [
+            "unknown_agent",
+            "record_ahead_of_events",
+            "meeting_end_missing",
+            "turns_mismatch"
+          ],
+          "mergedTurns": 0
+        }
+      }
+    },
+    {
+      "name": "I2 从 appliedSeq 续连：0 帧（后续事件不得因重连被追投）",
+      "pass": true,
+      "ms": 310,
+      "detail": {
+        "pass": true,
+        "frames": 0,
+        "eventFrames": 0,
+        "requested": 6
+      }
+    },
+    {
+      "name": "I3 全量重放：帧里最大 seq <= appliedSeq，拼出的正文 == 可信前缀",
+      "pass": true,
+      "ms": 324,
+      "detail": {
+        "pass": true,
+        "appliedSeq": 6,
+        "delivered": 5,
+        "maxDelivered": 6,
+        "ghostDelivered": false,
+        "textEqual": true,
+        "chars": 9
+      }
+    },
+    {
+      "name": "I4 超前游标（客户端拿着旧 maxEventSeq）：200 + 0 帧，不 500、不伪造内容",
+      "pass": true,
+      "ms": 315,
+      "detail": {
+        "pass": true,
+        "requested": 22,
+        "frames": 0,
+        "eventFrames": 0
+      }
+    },
+    {
+      "name": "I5 无游标首帧：event=snapshot，投影与 /snapshot 逐字一致",
+      "pass": true,
+      "ms": 328,
+      "detail": {
+        "pass": true,
+        "firstEvent": "snapshot",
+        "sameProjection": true,
+        "projection": {
+          "complete": false,
+          "appliedSeq": 6,
+          "missingSeqs": [],
+          "unapplied": [
+            {
+              "seq": 7,
+              "type": "agent_delta",
+              "reason": "unknown_agent"
+            }
+          ],
+          "reasons": [
+            "unknown_agent",
+            "record_ahead_of_events",
+            "meeting_end_missing",
+            "turns_mismatch"
+          ],
+          "mergedTurns": 0
+        }
+      }
+    },
+    {
+      "name": "I6 源码防回归：恢复时 log 必须按 seq<=appliedSeq 裁剪，投递只走 log",
+      "pass": true,
+      "ms": 1,
+      "detail": {
+        "pass": true,
+        "logTrimmed": true,
+        "eventsSince": "eventsSince(lastSeq) { return this.log.filter((e) => e.seq > lastSeq); }"
+      }
+    },
+    {
+      "name": "I7 受损会议的状态变更端点全部无效（409）：不产生新事件、不改 seq/账本/正文",
+      "pass": true,
+      "ms": 24,
+      "detail": {
+        "pass": true,
+        "calls": [
+          {
+            "path": "/display/hold",
+            "http": 409,
+            "code": "meeting_finished"
+          },
+          {
+            "path": "/display/release",
+            "http": 200,
+            "code": "display_not_held"
+          },
+          {
+            "path": "/meeting/pause",
+            "http": 409,
+            "code": "meeting_finished"
+          },
+          {
+            "path": "/meeting/resume",
+            "http": 409,
+            "code": "meeting_finished"
+          },
+          {
+            "path": "/agent/mockA/stop",
+            "http": 409,
+            "code": "meeting_finished"
+          },
+          {
+            "path": "/agent/mockA/skip",
+            "http": 409,
+            "code": "meeting_finished"
+          },
+          {
+            "path": "/interject",
+            "http": 409,
+            "code": "meeting_finished"
+          },
+          {
+            "path": "/end",
+            "http": 409,
+            "code": "meeting_finished"
+          },
+          {
+            "path": "/start",
+            "http": 409,
+            "code": "meeting_already_started"
+          },
+          {
+            "path": "/stop",
+            "http": 409,
+            "code": "meeting_finished"
+          },
+          {
+            "path": "/pause",
+            "http": 409,
+            "code": "ambiguous_endpoint"
+          }
+        ],
+        "releaseIsNoop": {
+          "path": "/display/release",
+          "http": 200,
+          "code": "display_not_held"
+        },
+        "seq": {
+          "before": 6,
+          "after": 6
+        },
+        "eventCount": {
+          "before": 22,
+          "after": 22
+        },
+        "noMutation": true
+      }
+    },
+    {
+      "name": "I8 源码核对：所有状态变更端点都被终态守卫拦住（没有绕道入口）",
+      "pass": true,
+      "ms": 2,
+      "detail": {
+        "pass": true,
+        "guarded": [
+          "holdDisplay",
+          "pauseMeeting",
+          "resumeMeeting",
+          "abortAgent",
+          "skip",
+          "interject",
+          "end"
+        ],
+        "missingGuard": [],
+        "releaseEarlyExit": true,
+        "flagsResetOnRecover": true
+      }
+    }
+  ]
+}

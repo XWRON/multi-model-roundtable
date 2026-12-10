@@ -1,0 +1,230 @@
+{
+  "types": [
+    "agent_delta",
+    "agent_done",
+    "agent_skipped",
+    "budget_warning",
+    "meeting_created",
+    "meeting_end",
+    "meeting_paused",
+    "meeting_resumed",
+    "round_end",
+    "round_start",
+    "turn_gated",
+    "turn_start"
+  ],
+  "samples": {
+    "meeting_created": {
+      "seq": 1,
+      "eventId": "evt_m1_mxanvy42_1",
+      "meetingId": "m1_mxanvy42",
+      "type": "meeting_created",
+      "at": 1796490210683,
+      "topic": "前端样本：两步建会",
+      "agents": [
+        "mockA",
+        "mockB"
+      ],
+      "maxRounds": 2,
+      "budget": {
+        "active": true,
+        "currency": "USD",
+        "amount": 0.5,
+        "spent": 0,
+        "remaining": 0.5,
+        "unknownTurns": 0,
+        "unknownCostNote": null,
+        "exceeded": null
+      }
+    },
+    "budget_warning": {
+      "seq": 2,
+      "eventId": "evt_m1_mxanvy42_2",
+      "meetingId": "m1_mxanvy42",
+      "type": "budget_warning",
+      "at": 1796490210684,
+      "code": "unknown_cost_default_cap_applied",
+      "message": "只设置了 USD 金额预算，但 2 个模型无核验价目；已对它们施加默认上限（每模型 1 次调用），不计入金额预算",
+      "affected": [
+        "mockA",
+        "mockB"
+      ],
+      "appliedPolicy": {
+        "mode": "call_cap",
+        "maxCallsPerParticipant": 1,
+        "maxTokensTotal": null,
+        "explicit": false,
+        "budgetActive": true
+      }
+    },
+    "round_start": {
+      "seq": 3,
+      "eventId": "evt_m1_mxanvy42_3",
+      "meetingId": "m1_mxanvy42",
+      "type": "round_start",
+      "at": 1796490210684,
+      "round": 1
+    },
+    "turn_start": {
+      "seq": 4,
+      "eventId": "evt_m1_mxanvy42_4",
+      "meetingId": "m1_mxanvy42",
+      "type": "turn_start",
+      "at": 1796490210685,
+      "agentId": "mockA",
+      "turnId": "trn_m1_mxanvy42_mockA_1",
+      "round": 1,
+      "turnCount": 1
+    },
+    "meeting_paused": {
+      "seq": 6,
+      "eventId": "evt_m1_mxanvy42_6",
+      "meetingId": "m1_mxanvy42",
+      "type": "meeting_paused",
+      "at": 1796490210704,
+      "inFlight": [
+        "mockA",
+        "mockB"
+      ],
+      "waiting": 0,
+      "note": "在飞 turn 继续，不再起新 turn"
+    },
+    "agent_delta": {
+      "seq": 7,
+      "eventId": "evt_m1_mxanvy42_7",
+      "meetingId": "m1_mxanvy42",
+      "type": "agent_delta",
+      "at": 1796490210726,
+      "agentId": "mockA",
+      "turnId": "trn_m1_mxanvy42_mockA_1",
+      "text": "甲0 ",
+      "round": 1
+    },
+    "agent_done": {
+      "seq": 30,
+      "eventId": "evt_m1_mxanvy42_30",
+      "meetingId": "m1_mxanvy42",
+      "type": "agent_done",
+      "at": 1796490211158,
+      "agentId": "mockA",
+      "turnId": "trn_m1_mxanvy42_mockA_1",
+      "round": 1,
+      "chars": 54,
+      "ttftMs": 41,
+      "totalMs": 472,
+      "abortLatencyMs": null,
+      "usage": {
+        "inputTokens": 180,
+        "outputTokens": 16,
+        "cachedInputTokens": 0,
+        "totalTokens": 196,
+        "cost": null
+      },
+      "cost": null,
+      "costReason": "price_unknown",
+      "costCurrency": null
+    },
+    "round_end": {
+      "seq": 51,
+      "eventId": "evt_m1_mxanvy42_51",
+      "meetingId": "m1_mxanvy42",
+      "type": "round_end",
+      "at": 1796490212291,
+      "round": 1
+    },
+    "turn_gated": {
+      "seq": 52,
+      "eventId": "evt_m1_mxanvy42_52",
+      "meetingId": "m1_mxanvy42",
+      "type": "turn_gated",
+      "at": 1796490212291,
+      "waiting": 1
+    },
+    "agent_skipped": {
+      "seq": 53,
+      "eventId": "evt_m1_mxanvy42_53",
+      "meetingId": "m1_mxanvy42",
+      "type": "agent_skipped",
+      "at": 1796490213107,
+      "agentId": "mockB",
+      "round": 2,
+      "reason": "user_skip",
+      "scope": "next_round"
+    },
+    "meeting_resumed": {
+      "seq": 54,
+      "eventId": "evt_m1_mxanvy42_54",
+      "meetingId": "m1_mxanvy42",
+      "type": "meeting_resumed",
+      "at": 1796490213109,
+      "restoredStatus": "DISCUSSING",
+      "released": 1
+    },
+    "meeting_end": {
+      "seq": 58,
+      "eventId": "evt_m1_mxanvy42_58",
+      "meetingId": "m1_mxanvy42",
+      "type": "meeting_end",
+      "at": 1796490213109,
+      "status": "COMPLETED",
+      "stop": null,
+      "doneTurns": 2,
+      "abortedTurns": 0,
+      "errorTurns": 0,
+      "blockedTurns": 0,
+      "ledger": {
+        "byCurrency": {
+          "USD": {
+            "knownCost": 0,
+            "turns": 0,
+            "budget": 0.5,
+            "remaining": 0.5
+          }
+        },
+        "unknown": {
+          "turns": 2,
+          "inputTokens": 360,
+          "outputTokens": 42,
+          "reasons": {
+            "price_unknown": 2
+          },
+          "costIsZero": false
+        },
+        "budget": {
+          "active": true,
+          "amount": 0.5,
+          "currency": "USD",
+          "onExceed": "stop_new_turns",
+          "unknownPolicy": {
+            "mode": "call_cap",
+            "maxCallsPerParticipant": 1,
+            "maxTokensTotal": null,
+            "explicit": false,
+            "budgetActive": true
+          },
+          "inScope": [],
+          "outOfScope": [],
+          "unknownModels": [
+            "mockA",
+            "mockB"
+          ]
+        },
+        "calls": {
+          "mockA": 1,
+          "mockB": 1
+        },
+        "exceeded": null
+      },
+      "costUnknownTurns": 2
+    }
+  },
+  "_meta": {
+    "source": "phase05 服务端真实 HTTP 响应（上游为本地 mock-upstream 桩，不是真实厂商 API 验证）",
+    "recordedBy": "node contract/export-fixtures.mjs",
+    "capturedAt": "2026-12-05T17:03:30.638Z",
+    "endpoint": "meetings.events",
+    "implemented": true,
+    "purpose": "每种事件一条真实样本（同类型取第一条），做 TS 类型与渲染分支的对照表",
+    "note": "事件载荷是平铺在信封上的，不在 data 字段里。"
+  }
+}

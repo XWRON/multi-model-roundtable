@@ -1,0 +1,136 @@
+{
+  "runAt": "2026-12-10T16:27:55.390Z",
+  "suite": "v111-recon",
+  "total": 6,
+  "passed": 6,
+  "failed": 0,
+  "tookMs": 3667,
+  "results": [
+    {
+      "name": "R0 干净重启：complete=true、seq=事件最大 seq、文本逐字相等",
+      "pass": true,
+      "ms": 668,
+      "detail": {
+        "pass": true,
+        "status": "COMPLETED",
+        "seq": 22,
+        "maxEventSeq": 22,
+        "projection": {
+          "complete": true,
+          "appliedSeq": 22,
+          "missingSeqs": [],
+          "unapplied": [],
+          "reasons": [],
+          "mergedTurns": 0
+        },
+        "textEqual": true,
+        "chars": 54
+      }
+    },
+    {
+      "name": "R1 旧快照 seq=999 + 正文被清空：seq 不得跟着撒谎，正文从事件重建",
+      "pass": true,
+      "ms": 906,
+      "detail": {
+        "pass": true,
+        "seq": 22,
+        "forgedSeq": 999,
+        "maxEventSeq": 22,
+        "projection": {
+          "complete": false,
+          "appliedSeq": 22,
+          "missingSeqs": [],
+          "unapplied": [],
+          "reasons": [
+            "record_ahead_of_events"
+          ],
+          "mergedTurns": 0
+        },
+        "textEqual": true,
+        "chars": 54,
+        "eventsAfterResume": 0
+      }
+    },
+    {
+      "name": "R2 事件表缺一条 delta：complete=false + missingSeqs，其余内容不得丢",
+      "pass": true,
+      "ms": 679,
+      "detail": {
+        "pass": true,
+        "deletedSeq": 12,
+        "deletedText": "甲8 ",
+        "missingSeqs": [
+          12
+        ],
+        "seq": 22,
+        "maxEventSeq": 22,
+        "textEqual": true,
+        "chars": 51
+      }
+    },
+    {
+      "name": "R3 无法应用的事件（agentId 不存在）：投影停在前一条，绝不跳过继续",
+      "pass": true,
+      "ms": 664,
+      "detail": {
+        "pass": true,
+        "ghostSeq": 7,
+        "seq": 6,
+        "maxEventSeq": 22,
+        "projection": {
+          "complete": false,
+          "appliedSeq": 6,
+          "missingSeqs": [],
+          "unapplied": [
+            {
+              "seq": 7,
+              "type": "agent_delta",
+              "reason": "unknown_agent"
+            }
+          ],
+          "reasons": [
+            "unknown_agent",
+            "record_ahead_of_events",
+            "meeting_end_missing",
+            "turns_mismatch"
+          ],
+          "mergedTurns": 0
+        },
+        "textEqual": true,
+        "chars": 9,
+        "droppedLaterChars": 45
+      }
+    },
+    {
+      "name": "R4 账本落后（turns 被清空）：Turn 从事件补出，mergedTurns 可见且不丢内容",
+      "pass": true,
+      "ms": 687,
+      "detail": {
+        "pass": true,
+        "mergedTurns": 1,
+        "ledgerTurns": [
+          {
+            "agentId": "mockA",
+            "round": 1,
+            "status": "done",
+            "cost": null
+          }
+        ],
+        "textEqual": true,
+        "projectionComplete": true
+      }
+    },
+    {
+      "name": "R5 不变量：所有快照的 seq 都等于 projection.appliedSeq，且不超过事件最大值",
+      "pass": true,
+      "ms": 1,
+      "detail": {
+        "pass": true,
+        "forbiddenPatterns": [],
+        "seqAssignment": [
+          "mt.seq = proj.appliedSeq;\r"
+        ]
+      }
+    }
+  ]
+}

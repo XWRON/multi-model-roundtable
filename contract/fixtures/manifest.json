@@ -1,0 +1,124 @@
+{
+  "contractVersion": "1.1.5",
+  "generatedAt": "2026-12-05T21:19:43.840Z",
+  "generator": "contract/export-fixtures.mjs",
+  "sampleCount": 12,
+  "source": "phase05 服务端真实 HTTP 响应（上游为本地 mock-upstream 桩，不是真实厂商 API 验证）",
+  "notice": "本目录所有样本都录自本地运行的服务端；上游模型是 mock 桩，**不代表任何真实厂商 API 的验证结果**。目录内容不含密钥、隐私或服务器内部路径。",
+  "files": [
+    {
+      "file": "create-meeting.response.json",
+      "endpoint": "meetings.create",
+      "purpose": "两步建会第一步：status=IDLE、warnings 在花钱前就可见、budget 原样回显",
+      "implemented": true,
+      "capturedAt": "2026-12-05T17:03:30.638Z",
+      "source": "phase05 服务端真实 HTTP 响应（上游为本地 mock-upstream 桩，不是真实厂商 API 验证）"
+    },
+    {
+      "file": "start-meeting.response.json",
+      "endpoint": "meetings.start",
+      "purpose": "两步建会第二步：INITIALIZING，允许重复调用被发现（409 meeting_already_started）",
+      "implemented": true,
+      "capturedAt": "2026-12-05T17:03:30.638Z",
+      "source": "phase05 服务端真实 HTTP 响应（上游为本地 mock-upstream 桩，不是真实厂商 API 验证）"
+    },
+    {
+      "file": "skip-rejections.json",
+      "endpoint": "meetings.agent.skip",
+      "purpose": "skip 的四种拒绝形状 + 「暂停→收尾→跳过下一轮→恢复」这条阶段 1 唯一可用路径",
+      "implemented": true,
+      "capturedAt": "2026-12-05T17:03:30.638Z",
+      "source": "phase05 服务端真实 HTTP 响应（上游为本地 mock-upstream 桩，不是真实厂商 API 验证）",
+      "alsoCovers": [
+        "meetings.meeting.pause",
+        "meetings.meeting.resume",
+        "meetings.start"
+      ]
+    },
+    {
+      "file": "snapshot.response.json",
+      "endpoint": "meetings.snapshot",
+      "purpose": "断线重连整屏重建的数据源：含 agents[].turnId、双暂停开关、persistence 健康度、projection 自证",
+      "implemented": true,
+      "capturedAt": "2026-12-05T17:03:30.638Z",
+      "source": "phase05 服务端真实 HTTP 响应（上游为本地 mock-upstream 桩，不是真实厂商 API 验证）"
+    },
+    {
+      "file": "ledger.response.json",
+      "endpoint": "meetings.ledger",
+      "purpose": "分币种账本；没有 total 字段是有意设计（跨币种不相加），unknown.costIsZero 恒为 false",
+      "implemented": true,
+      "capturedAt": "2026-12-05T17:03:30.638Z",
+      "source": "phase05 服务端真实 HTTP 响应（上游为本地 mock-upstream 桩，不是真实厂商 API 验证）"
+    },
+    {
+      "file": "events.sample.jsonl",
+      "endpoint": "meetings.events",
+      "purpose": "一整场会议的事件流，每行一个事件，用于实现 SSE 解析与状态机（元数据在 manifest.json 里）",
+      "implemented": true,
+      "capturedAt": "2026-12-05T17:03:30.638Z",
+      "source": "phase05 服务端真实 HTTP 响应（上游为本地 mock-upstream 桩，不是真实厂商 API 验证）"
+    },
+    {
+      "file": "event-types.json",
+      "endpoint": "meetings.events",
+      "purpose": "每种事件一条真实样本（同类型取第一条），做 TS 类型与渲染分支的对照表",
+      "implemented": true,
+      "capturedAt": "2026-12-05T17:03:30.638Z",
+      "source": "phase05 服务端真实 HTTP 响应（上游为本地 mock-upstream 桩，不是真实厂商 API 验证）"
+    },
+    {
+      "file": "replay-unavailable.response.json",
+      "endpoint": "meetings.events",
+      "purpose": "显式 lastEventId=0 在保留窗口被裁剪后必须 409；无游标则 200 + 首帧 snapshot——两者不能混为一谈",
+      "implemented": true,
+      "capturedAt": "2026-12-05T17:03:30.638Z",
+      "source": "phase05 服务端真实 HTTP 响应（上游为本地 mock-upstream 桩，不是真实厂商 API 验证）"
+    },
+    {
+      "file": "cursor-edges.response.json",
+      "endpoint": "meetings.events",
+      "purpose": "游标四种 400 的 reason 与 accepted 边界，供前端与后端对齐错误码（不靠 message 分支）",
+      "implemented": true,
+      "capturedAt": "2026-12-05T17:03:30.638Z",
+      "source": "phase05 服务端真实 HTTP 响应（上游为本地 mock-upstream 桩，不是真实厂商 API 验证）"
+    },
+    {
+      "file": "errors.json",
+      "endpoint": "meetings.create",
+      "purpose": "统一错误信封 { ok:false, code, message, ... } 的四类实例 + 废弃路由的 409",
+      "implemented": true,
+      "capturedAt": "2026-12-05T17:03:30.638Z",
+      "source": "phase05 服务端真实 HTTP 响应（上游为本地 mock-upstream 桩，不是真实厂商 API 验证）",
+      "alsoCovers": [
+        "meetings.legacy.pause"
+      ]
+    },
+    {
+      "file": "models.response.json",
+      "endpoint": "models.list",
+      "purpose": "模型列表、能力声明、计费和配置状态，供前端配置页回放",
+      "implemented": true,
+      "capturedAt": "2026-12-05T21:19:43.840Z",
+      "source": "phase05 服务端真实 HTTP 响应（上游为本地 mock-upstream 桩，不是真实厂商 API 验证）"
+    },
+    {
+      "file": "controls.response.json",
+      "endpoint": "meetings.display.hold",
+      "purpose": "七种控制的 HTTP 状态与响应体，含重复操作、非法输入、终态及单条中止和整场结束",
+      "implemented": true,
+      "capturedAt": "2026-12-05T21:19:43.840Z",
+      "source": "phase05 服务端真实 HTTP 响应（上游为本地 mock-upstream 桩，不是真实厂商 API 验证）",
+      "alsoCovers": [
+        "meetings.display.release",
+        "meetings.meeting.pause",
+        "meetings.meeting.resume",
+        "meetings.interject",
+        "meetings.end",
+        "meetings.stop.alias"
+      ]
+    }
+  ]
+}
+
+

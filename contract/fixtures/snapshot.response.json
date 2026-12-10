@@ -1,0 +1,112 @@
+{
+  "response": {
+    "meetingId": "m1_mxanvy42",
+    "status": "COMPLETED",
+    "seq": 58,
+    "topic": "前端样本：两步建会",
+    "createdAt": "2026-12-05T17:03:30.674Z",
+    "maxRounds": 2,
+    "interjections": 0,
+    "displayHeld": false,
+    "meetingPaused": false,
+    "stop": null,
+    "budget": {
+      "active": true,
+      "currency": "USD",
+      "amount": 0.5,
+      "spent": 0,
+      "remaining": 0.5,
+      "unknownTurns": 2,
+      "unknownCostNote": "存在费用未知的轮次，未计入金额",
+      "exceeded": null
+    },
+    "persistence": {
+      "degraded": false,
+      "failures": 0,
+      "lastError": null,
+      "lastFailureAt": null,
+      "recoveredAt": null,
+      "episodes": 0,
+      "blockedTurns": 0
+    },
+    "projection": {
+      "complete": true,
+      "appliedSeq": 58,
+      "missingSeqs": [],
+      "unapplied": [],
+      "reasons": [],
+      "mergedTurns": 0
+    },
+    "models": [
+      {
+        "id": "mockA",
+        "name": "Mock-甲",
+        "vendor": "Local",
+        "model": "mock-a",
+        "channel": "api",
+        "currency": null,
+        "priceStatus": "unknown"
+      },
+      {
+        "id": "mockB",
+        "name": "Mock-乙",
+        "vendor": "Local",
+        "model": "mock-b-slow",
+        "channel": "api",
+        "currency": null,
+        "priceStatus": "unknown"
+      }
+    ],
+    "agents": [
+      {
+        "id": "mockA",
+        "name": "Mock-甲",
+        "status": "skipped",
+        "text": "甲0 甲1 甲2 甲3 甲4 甲5 甲6 甲7 甲8 甲9 甲10 甲11 甲12 甲13 甲14 甲15 ",
+        "turnId": null,
+        "currentRound": null,
+        "heldChars": 0,
+        "usage": {
+          "inputTokens": 180,
+          "outputTokens": 16,
+          "cachedInputTokens": 0,
+          "totalTokens": 196,
+          "cost": null
+        },
+        "cost": null,
+        "costReason": "price_unknown",
+        "costCurrency": null,
+        "turnCount": 1
+      },
+      {
+        "id": "mockB",
+        "name": "Mock-乙",
+        "status": "skipped",
+        "text": "乙0 乙1 乙2 乙3 乙4 乙5 乙6 乙7 乙8 乙9 乙10 乙11 乙12 乙13 乙14 乙15 乙16 乙17 乙18 乙19 乙20 乙21 乙22 乙23 乙24 乙25 ",
+        "turnId": null,
+        "currentRound": null,
+        "heldChars": 0,
+        "usage": {
+          "inputTokens": 180,
+          "outputTokens": 26,
+          "cachedInputTokens": 0,
+          "totalTokens": 206,
+          "cost": null
+        },
+        "cost": null,
+        "costReason": "price_unknown",
+        "costCurrency": null,
+        "turnCount": 1
+      }
+    ]
+  },
+  "_meta": {
+    "source": "phase05 服务端真实 HTTP 响应（上游为本地 mock-upstream 桩，不是真实厂商 API 验证）",
+    "recordedBy": "node contract/export-fixtures.mjs",
+    "capturedAt": "2026-12-05T17:03:30.638Z",
+    "endpoint": "meetings.snapshot",
+    "implemented": true,
+    "purpose": "断线重连整屏重建的数据源：含 agents[].turnId、双暂停开关、persistence 健康度、projection 自证",
+    "note": "persistence.degraded 为 false 表示已完整落库；真实为 true 时前端必须提示。projection.seq === seq 是「快照没有凭空领先事件流」的凭据。"
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "_meta": {
+    "source": "phase05 服务端真实 HTTP 响应（上游为本地 mock-upstream 桩，不是真实厂商 API 验证）",
+    "recordedBy": "node contract/export-fixtures.mjs",
+    "capturedAt": "2026-12-05T17:03:30.638Z",
+    "endpoint": "meetings.ledger",
+    "implemented": true,
+    "purpose": "分币种账本；没有 total 字段是有意设计（跨币种不相加），unknown.costIsZero 恒为 false",
+    "note": "GET /ledger。前端不得自行把 byCurrency 相加。",
+    "byCurrencyKeys": [
+      "USD"
+    ]
+  },
+  "response": {
+    "meetingId": "m1_mxanvy42",
+    "status": "COMPLETED",
+    "stop": null,
+    "byCurrency": {
+      "USD": {
+        "knownCost": 0,
+        "turns": 0,
+        "budget": 0.5,
+        "remaining": 0.5
+      }
+    },
+    "unknown": {
+      "turns": 2,
+      "inputTokens": 360,
+      "outputTokens": 42,
+      "reasons": {
+        "price_unknown": 2
+      },
+      "costIsZero": false
+    },
+    "budget": {
+      "active": true,
+      "amount": 0.5,
+      "currency": "USD",
+      "onExceed": "stop_new_turns",
+      "unknownPolicy": {
+        "mode": "call_cap",
+        "maxCallsPerParticipant": 1,
+        "maxTokensTotal": null,
+        "explicit": false,
+        "budgetActive": true
+      },
+      "inScope": [],
+      "outOfScope": [],
+      "unknownModels": [
+        "mockA",
+        "mockB"
+      ]
+    },
+    "calls": {
+      "mockA": 1,
+      "mockB": 1
+    },
+    "exceeded": null,
+    "turns": [
+      {
+        "turnId": "trn_m1_mxanvy42_mockA_1",
+        "agentId": "mockA",
+        "round": 1,
+        "status": "done",
+        "usage": {
+          "inputTokens": 180,
+          "outputTokens": 16,
+          "cachedInputTokens": 0,
+          "totalTokens": 196,
+          "cost": null
+        },
+        "cost": null,
+        "costReason": "price_unknown",
+        "costCurrency": null,
+        "priceKnown": false,
+        "costDetail": null,
+        "timings": {
+          "ttftMs": 41,
+          "totalMs": 472,
+          "bytes": 1282,
+          "chunks": 18
+        }
+      },
+      {
+        "turnId": "trn_m1_mxanvy42_mockB_1",
+        "agentId": "mockB",
+        "round": 1,
+        "status": "done",
+        "usage": {
+          "inputTokens": 180,
+          "outputTokens": 26,
+          "cachedInputTokens": 0,
+          "totalTokens": 206,
+          "cost": null
+        },
+        "cost": null,
+        "costReason": "price_unknown",
+        "costCurrency": null,
+        "priceKnown": false,
+        "costDetail": null,
+        "timings": {
+          "ttftMs": 73,
+          "totalMs": 1604,
+          "bytes": 2022,
+          "chunks": 28
+        }
+      }
+    ]
+  }
+}

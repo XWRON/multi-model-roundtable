@@ -1,0 +1,155 @@
+{
+  "runId": "2026-12-10T16-29-12-694Z",
+  "node": "v22.23.2",
+  "at": "2026-12-10T16:29:22.615Z",
+  "mock": [
+    {
+      "name": "[自检1] 多模型真并发 + 流式交错",
+      "pass": true,
+      "ms": 1735,
+      "detail": {
+        "pass": true,
+        "skewMs": 0,
+        "switches": 15,
+        "sample": [
+          "mockA",
+          "mockA",
+          "mockB",
+          "mockA",
+          "mockA",
+          "mockB",
+          "mockA",
+          "mockA",
+          "mockB",
+          "mockA",
+          "mockA",
+          "mockB",
+          "mockA",
+          "mockB",
+          "mockA",
+          "mockA",
+          "mockA",
+          "mockB",
+          "mockA",
+          "mockA",
+          "mockB",
+          "mockA",
+          "mockA",
+          "mockB"
+        ],
+        "dones": [
+          {
+            "id": "mockA",
+            "ttftMs": 36,
+            "chars": 54
+          },
+          {
+            "id": "mockB",
+            "ttftMs": 66,
+            "chars": 94
+          }
+        ]
+      }
+    },
+    {
+      "name": "[自检2] 单模型真中止：上游 socket 真实关闭",
+      "pass": true,
+      "ms": 1706,
+      "detail": {
+        "pass": true,
+        "abortToSocketCloseMs": 2,
+        "upstreamProbe": {
+          "model": "mock-a",
+          "reason": "client_closed",
+          "tokensSent": 3,
+          "closedAt": 1796920154552
+        },
+        "abortedChars": 9,
+        "otherModelStillDone": true,
+        "note": "probe 由假上游自己记录，与客户端计时互相独立"
+      }
+    },
+    {
+      "name": "[自检3] 断线重连：逐字补齐且无缺口",
+      "pass": true,
+      "ms": 744,
+      "detail": {
+        "pass": true,
+        "charsBefore": 6,
+        "replayedChars": 48,
+        "identical": true,
+        "seqGaps": "none",
+        "seqDuplicates": 0
+      }
+    },
+    {
+      "name": "[自检4] 暂停显示冻住画面、恢复补回文本",
+      "pass": true,
+      "ms": 1716,
+      "detail": {
+        "pass": true,
+        "charsAtPause": 3,
+        "deltaEventsDuringPause": 0,
+        "finalChars": 94,
+        "note": "暂停期间上游仍在读 socket（不断连、不重复计费）"
+      }
+    },
+    {
+      "name": "[自检5] 费用核算：有价目才算钱，无价目写 unknown",
+      "pass": true,
+      "ms": 0,
+      "detail": {
+        "pass": true,
+        "unitTest": {
+          "cost": 0.75,
+          "expected": 0.75,
+          "tier": "off-peak"
+        },
+        "unknownPrice": {
+          "cost": null,
+          "reason": "price_unknown"
+        },
+        "missingUsage": {
+          "cost": null,
+          "reason": "usage_missing"
+        }
+      }
+    },
+    {
+      "name": "[自检6] 单模型失败隔离（错误归一化）",
+      "pass": true,
+      "ms": 569,
+      "detail": {
+        "pass": true,
+        "normalized": {
+          "agentId": "mockErr",
+          "code": "invalid_model"
+        },
+        "otherModelDone": true
+      }
+    },
+    {
+      "name": "[自检7] 忙碌时插话 → 排队 → 补一轮",
+      "pass": true,
+      "ms": 3422,
+      "detail": {
+        "pass": true,
+        "queued": true,
+        "wasBusy": true,
+        "turns": 2,
+        "turnCount": 2
+      }
+    }
+  ],
+  "real": [
+    {
+      "name": "真实 API 验证",
+      "pass": null,
+      "detail": {
+        "status": "not_executed",
+        "reason": "--mock-only 模式",
+        "hint": "在 phase05/.env 填 DEEPSEEK_API_KEY（可选 DEEPSEEK_MODEL_2 开启第二个真实端点），再跑 npm run verify"
+      }
+    }
+  ]
+}

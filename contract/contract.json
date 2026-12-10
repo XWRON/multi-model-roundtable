@@ -1,0 +1,932 @@
+{
+  "version": "1.1.5",
+  "revision": "model-onboarding",
+  "supersedes": "1.1.4",
+  "frozenAt": "2026-12-09",
+  "authority": "reports/多模型圆桌V2.1_接口契约冻结_v1.1.1.md 第 4 章 + reports/v1.1.1最终复审变更记录.md + reports/CONTRACT_PROPOSAL_MEETING_ATTACHMENTS.md + reports/CONTRACT_PROPOSAL_V1_1_3_MODEL_SUMMARY_LIST.md（负责人批准） + reports/CONTRACT_PROPOSAL_V1_1_4_POST_MEETING_SUMMARY.md（负责人批准） + reports/CONTRACT_PROPOSAL_V1_1_5_MODEL_ONBOARDING.md（负责人批准）",
+  "note": "status 的含义：verified=已实现且被自动化测试断言；implemented_untested=已实现但无断言；mismatch=已实现但与契约不符（阶段1 修）；contract_only=契约已冻结、代码尚未实现（必须返回 404，脚本会检查）。v1.1.2 只新增会议附件的可选字段与元信息，不删除 v1.1.1 已有的路径或字段。v1.1.3 启用此前 contract_only 的 POST/DELETE /api/participants 与 GET /api/meetings，并为 CreateParticipantRequest 增加 apiKeyEnv/maxTokens/thinking；Key 仍只从环境变量读取。 v1.1.4 新增 POST /api/meetings/{id}/summary：只对 COMPLETED 会议补总结，写入快照 summary；不产生事件、不改原账本。 v1.1.5 启用 CreateParticipantRequest.apiKey：服务端写入本机 .env 的新变量，models.json 只存变量名，响应与 GET /api/models 都不回显明文。",
+  "compatibility": {
+    "meetingSummary": {
+      "request": "POST /api/meetings accepts optional summaryModelId. null disables it explicitly. Omission preserves the earlier behavior.",
+      "snapshot": "GET snapshot and SSE snapshot may expose optional summary. Existing meetings can omit it.",
+      "events": "Only a summary turn has turn_start.purpose=summary. Existing Turn events and the ledger keep the same turnId.",
+      "execution": "At most one summary Turn after normal discussion and before meeting_end. No dispatch from GET, replay, recovery or a stopped meeting."
+    },
+    "meetingAttachments": {
+      "request": "POST /api/meetings accepts optional attachments (max 6). Omission preserves the earlier behavior; body limit for this endpoint only is 8MB (base64 images inflate JSON).",
+      "snapshot": "GET snapshot and SSE snapshot may expose optional attachments metadata (no text, no base64). Existing meetings can omit it.",
+      "execution": "Text attachments are injected into discussion and summary context. Images are routed by capability: imageInput=true models receive the original image; other models receive filename and size only. Attachments cause no extra upstream calls beyond the normal turns."
+    },
+    "modelManagement": {
+      "create": "POST /api/participants stores model metadata and an apiKeyEnv reference only. If the request includes the write-only apiKey, the server writes it to a new variable in the server-side .env, keeps only the variable name in models.json, and never echoes it in responses, logs or GET /api/models.",
+      "delete": "DELETE /api/participants/{id} hides an env-configured model (soft disable) or removes a config-model entry. Historical meetings keep their records.",
+      "list": "GET /api/meetings returns paginated MeetingListItem; costs stay split by currency and unknown turns stay unknown."
+    },
+    "postMeetingSummary": {
+      "endpoint": "POST /api/meetings/{id}/summary 只接受 COMPLETED 会议。summary 写入快照，不产生新事件、不改原账本；客户端需重新读取快照。",
+      "model": "可选 modelId；省略时优先选择未参会且凭据可用的模型，没有时才回退到参会模型，并在响应里用 reusedParticipant 标记。",
+      "errors": "会议不存在 404 meeting_not_found；未完成 400 invalid_request；上游失败 502 summary_failed。"
+    }
+  },
+  "invariants": [
+    "创建会议（POST /api/meetings）不得产生任何上游请求与费用；status 必须为 IDLE",
+    "只有 POST /api/meetings/{id}/start 可以启动模型调用；重复 start 必须 409 meeting_already_started",
+    "账本不得出现 total / crossCurrencyTotal 字段；不得做汇率折算",
+    "meeting_end 不得出现 costTotal / costCurrency 等单值成本字段；费用只走 ledger.byCurrency 与 ledger.unknown",
+    "cost 未知时金额必须为 null，不得折算成 0；unknown.costIsZero 恒为 false",
+    "skip 不得中止在飞 Turn；中止只能用 /agent/{agentId}/stop",
+    "阶段 1 无鉴权，只监听回环地址；不得假设 Cookie/Token",
+    "事件 at 为 epoch 毫秒；DTO 时间为 ISO 8601；两者不得混用",
+    "没有重放游标 ≠ 显式 lastEventId=0：显式 0 必须同样接受缺口检查",
+    "关键落库失败不得返回成功：建会/启动失败 500 persist_failed 并回滚，运行中失败必须 degraded 可见",
+    "快照 seq 必须等于 projection.appliedSeq：只有已经应用到投影的事件才能推进 seq",
+    "无法应用的事件必须让 projection.complete=false 并停止推进，不得拼出看起来完整的快照",
+    "存储降级期间不得启动新 Turn；在飞 Turn 跑完；被拒绝的 Turn 计入 blockedTurns 且会议收 ERROR",
+    "同一个降级周期只发一次 persist_error；恢复时发一次 persist_recovered 并补写事件表",
+    "projection.complete=false 时不得投递 seq 大于 appliedSeq 的事件；客户端不得把 unapplied 之后的内容拼进正文",
+    "persist_recovered 只能在补写事务提交且重投影校验 complete 之后发出；补写失败必须保持 degraded",
+    "turnId 在会议内唯一（含同轮多参与者、跨轮次），事件与账本必须一一对应"
+  ],
+  "endpoints": [
+    {
+      "id": "models.list",
+      "method": "GET",
+      "path": "/api/models",
+      "status": "verified",
+      "test": "R3a / R3b / e2e",
+      "req": null,
+      "res": "ParticipantListResponse"
+    },
+    {
+      "id": "meetings.create",
+      "method": "POST",
+      "path": "/api/meetings",
+      "status": "verified",
+      "test": "C1 / C3",
+      "req": "CreateMeetingRequest",
+      "res": "CreateMeetingResponse",
+      "behavior": "two_step_create"
+    },
+    {
+      "id": "meetings.start",
+      "method": "POST",
+      "path": "/api/meetings/{id}/start",
+      "status": "verified",
+      "test": "C1 / C2",
+      "req": "StartMeetingRequest",
+      "res": "StartMeetingResponse",
+      "behavior": "two_step_create",
+      "dup": {
+        "http": 409,
+        "code": "meeting_already_started"
+      }
+    },
+    {
+      "id": "meetings.events",
+      "method": "GET",
+      "path": "/api/meetings/{id}/events",
+      "status": "verified",
+      "test": "e2e 自检3 / R1a / R1",
+      "req": null,
+      "res": "SseFrame",
+      "sselong": true,
+      "behavior": "replay_window"
+    },
+    {
+      "id": "meetings.snapshot",
+      "method": "GET",
+      "path": "/api/meetings/{id}/snapshot",
+      "status": "verified",
+      "test": "e2e 自检3/4 / P1",
+      "req": null,
+      "res": "MeetingSnapshot"
+    },
+    {
+      "id": "meetings.ledger",
+      "method": "GET",
+      "path": "/api/meetings/{id}/ledger",
+      "status": "verified",
+      "test": "R2a/R2c / P1",
+      "req": null,
+      "res": "Ledger"
+    },
+    {
+      "id": "meetings.display.hold",
+      "method": "POST",
+      "path": "/api/meetings/{id}/display/hold",
+      "status": "verified",
+      "test": "R1a/R1c",
+      "req": null,
+      "res": "DisplayHoldResponse"
+    },
+    {
+      "id": "meetings.display.release",
+      "method": "POST",
+      "path": "/api/meetings/{id}/display/release",
+      "status": "verified",
+      "test": "R1a/R1c",
+      "req": null,
+      "res": "DisplayReleaseResponse"
+    },
+    {
+      "id": "meetings.meeting.pause",
+      "method": "POST",
+      "path": "/api/meetings/{id}/meeting/pause",
+      "status": "verified",
+      "test": "R1b/R1c",
+      "req": null,
+      "res": "MeetingPauseResponse"
+    },
+    {
+      "id": "meetings.meeting.resume",
+      "method": "POST",
+      "path": "/api/meetings/{id}/meeting/resume",
+      "status": "verified",
+      "test": "R1b/R1c",
+      "req": null,
+      "res": "MeetingResumeResponse"
+    },
+    {
+      "id": "meetings.legacy.pause",
+      "method": "POST",
+      "path": "/api/meetings/{id}/pause",
+      "status": "verified",
+      "test": "R1d",
+      "req": null,
+      "res": "ErrorResponse",
+      "deprecated": true,
+      "http": 409
+    },
+    {
+      "id": "meetings.legacy.resume",
+      "method": "POST",
+      "path": "/api/meetings/{id}/resume",
+      "status": "verified",
+      "test": "R1d",
+      "req": null,
+      "res": "ErrorResponse",
+      "deprecated": true,
+      "http": 409
+    },
+    {
+      "id": "meetings.end",
+      "method": "POST",
+      "path": "/api/meetings/{id}/end",
+      "status": "implemented_untested",
+      "req": null,
+      "res": "EndMeetingResponse"
+    },
+    {
+      "id": "meetings.agent.stop",
+      "method": "POST",
+      "path": "/api/meetings/{id}/agent/{agentId}/stop",
+      "status": "verified",
+      "test": "e2e 自检2 / C2",
+      "req": null,
+      "res": "CancelTurnResponse"
+    },
+    {
+      "id": "meetings.stop.alias",
+      "method": "POST",
+      "path": "/api/meetings/{id}/stop",
+      "status": "implemented_untested",
+      "req": null,
+      "res": "CancelTurnResponse",
+      "deprecated": true,
+      "gap": "别名接口，body 传 agentId；请改用 /agent/{id}/stop"
+    },
+    {
+      "id": "meetings.interject",
+      "method": "POST",
+      "path": "/api/meetings/{id}/interject",
+      "status": "verified",
+      "test": "e2e 自检7",
+      "req": "InterjectRequest",
+      "res": "InterjectResponse"
+    },
+    {
+      "id": "meetings.agent.skip",
+      "method": "POST",
+      "path": "/api/meetings/{id}/agent/{agentId}/skip",
+      "status": "verified",
+      "test": "S1–S7 / R1",
+      "req": null,
+      "res": "SkipResponse | SkipRejection",
+      "behavior": "skip_scope"
+    },
+    {
+      "id": "participants.list",
+      "method": "GET",
+      "path": "/api/participants",
+      "status": "contract_only",
+      "req": null,
+      "res": "ParticipantListResponse"
+    },
+    {
+      "id": "participants.create",
+      "method": "POST",
+      "path": "/api/participants",
+      "status": "verified",
+      "test": "v115-onboarding",
+      "req": "CreateParticipantRequest",
+      "res": "Participant"
+    },
+    {
+      "id": "participants.patch",
+      "method": "PATCH",
+      "path": "/api/participants/{id}",
+      "status": "contract_only",
+      "req": "PatchParticipantRequest",
+      "res": "Participant"
+    },
+    {
+      "id": "participants.delete",
+      "method": "DELETE",
+      "path": "/api/participants/{id}",
+      "status": "verified",
+      "test": "v113-models",
+      "res": "{ ok: true, softDeleted: true }"
+    },
+    {
+      "id": "participants.test",
+      "method": "POST",
+      "path": "/api/participants/{id}/test",
+      "status": "contract_only",
+      "res": "ParticipantTestResponse"
+    },
+    {
+      "id": "meetings.list",
+      "method": "GET",
+      "path": "/api/meetings",
+      "status": "verified",
+      "test": "v113-models",
+      "req": null,
+      "res": "Paginated<MeetingListItem>"
+    },
+    {
+      "id": "meetings.detail",
+      "method": "GET",
+      "path": "/api/meetings/{id}",
+      "status": "contract_only",
+      "res": "MeetingHistory"
+    },
+    {
+      "id": "meetings.history",
+      "method": "GET",
+      "path": "/api/meetings/{id}/history",
+      "status": "contract_only",
+      "res": "MeetingHistory"
+    },
+    {
+      "id": "meetings.export",
+      "method": "GET",
+      "path": "/api/meetings/{id}/export",
+      "status": "contract_only",
+      "res": "MeetingExport",
+      "gap": "M10 只定契约，不实现执行"
+    },
+    {
+      "id": "webTasks.create",
+      "method": "POST",
+      "path": "/api/web-tasks",
+      "status": "contract_only",
+      "req": "CreateWebTaskRequest",
+      "res": "WebTask"
+    },
+    {
+      "id": "webTasks.get",
+      "method": "GET",
+      "path": "/api/web-tasks/{id}",
+      "status": "contract_only",
+      "res": "WebTask"
+    },
+    {
+      "id": "webTasks.submit",
+      "method": "POST",
+      "path": "/api/web-tasks/{id}/submit",
+      "status": "contract_only",
+      "req": "WebTaskSubmitRequest",
+      "res": "WebTaskSubmitResponse"
+    },
+    {
+      "id": "webTasks.cancel",
+      "method": "POST",
+      "path": "/api/web-tasks/{id}/cancel",
+      "status": "contract_only",
+      "res": "WebTask"
+    },
+    {
+      "id": "meetings.summary.generate",
+      "method": "POST",
+      "path": "/api/meetings/{id}/summary",
+      "status": "verified",
+      "test": "v114-summary",
+      "req": "GenerateSummaryRequest",
+      "res": "GenerateSummaryResponse"
+    }
+  ],
+  "behaviors": [
+    {
+      "id": "two_step_create",
+      "endpoint": [
+        "meetings.create",
+        "meetings.start"
+      ],
+      "rule": "POST /api/meetings 只落库并返回 IDLE；任何上游调用只能由 POST /api/meetings/{id}/start 触发",
+      "assertions": [
+        "创建响应 status=IDLE，snapshot.seq=0",
+        "创建后 600ms 内假上游收到的 /chat/completions 请求数增量为 0",
+        "start 后 5s 内上游请求数增加，且单模型单轮只增加 1",
+        "重复 start（含已结束会议）→ 409 meeting_already_started"
+      ],
+      "test": "C1 / C2"
+    },
+    {
+      "id": "skip_scope",
+      "endpoint": [
+        "meetings.agent.skip"
+      ],
+      "rule": "skip 只跳过尚未启动的 Turn，绝不中止已发出的请求（那是 stop 的职责）",
+      "targetRound": {
+        "roundOpen": "current_round（当前轮已 dispatch、该参与者尚未启动）",
+        "pausedWithoutOpenRound": "next_round（currentRound + 1，下一轮被会议闸门挡住）",
+        "other": "409 no_pending_turn"
+      },
+      "rejections": {
+        "turn_in_flight": "409 · 该参与者有在飞 Turn；skip 不中止，提示改用 stop",
+        "turn_already_completed": "409 · 目标轮该参与者已跑过（费用已产生，不可撤销）",
+        "meeting_not_started": "409 · 会议仍为 IDLE，没有当前轮",
+        "meeting_finished": "409 · 会议已结束",
+        "participant_not_found": "404 · agentId 不在本场会议"
+      },
+      "idempotent": "重复 skip → 200 {ok:true, already:true, code:'already_skipped'}，事件只发一次",
+      "cost": "被 skip 的轮次不产生 turn 记录、不产生上游调用、不产生费用",
+      "test": "S1 / S2–S6 / S7"
+    },
+    {
+      "id": "replay_window",
+      "endpoint": [
+        "meetings.events"
+      ],
+      "rule": "显式游标早于保留窗口时拒绝重放，不得静默少发；「没有游标」与「显式传 0」必须区分",
+      "trigger": "cursorProvided && lastEventId < earliestSeq - 1，其中 cursorProvided 含 Last-Event-ID 头、lastEventId 查询参数（含 0）与 mode=replay（等价显式 0）",
+      "noCursor": "无游标 → 200 + 首帧 event: snapshot（与重放无关，不触发 409）",
+      "invalidCursor": "非整数或负数 → 400 invalid_last_event_id，不得被 Number() 归一成 0",
+      "http": 409,
+      "res": "ReplayUnavailableResponse",
+      "fields": [
+        "code",
+        "message",
+        "lastEventId",
+        "earliestSeq",
+        "snapshotSeq"
+      ],
+      "boundary": "earliestSeq=26 时：0→409、24→409、25→200、50→200、无游标→200(snapshot)",
+      "cursorEdges": {
+        "emptyString": "空字符串 / 全空白（`?lastEventId=` 或空头）按「没有游标」处理 → 200 + 首帧 snapshot",
+        "outOfRange": "超出 Number.MAX_SAFE_INTEGER → 400 invalid_last_event_id / reason=out_of_range（不得 Number() 取整后当巨大游标）",
+        "duplicateParam": "重复且互相矛盾的 lastEventId 查询参数 → 400 / reason=duplicate_param；值相同的重复按一个处理",
+        "mergedHeader": "多个 Last-Event-ID 头被合并成 `5, 10` → 400 / reason=duplicate_param",
+        "headerPrecedence": "头与查询参数同时存在时头优先（SSE 规范），有定义，不是歧义",
+        "aheadOfLatest": "游标大于当前 seq 但仍在安全范围内 → 200 + 空重放（不 409，不补造事件）"
+      },
+      "recovery": "GET /snapshot 整屏重建 → lastSeq=snapshot.seq → 从该 seq 续连；禁止继续拼接旧 buffer",
+      "eventSourceCaveat": "浏览器 EventSource 读不到 409 响应体；用 EventSource 时必须把任何非 200 的 SSE 失败都当作 replay_unavailable 处理",
+      "test": "D0–D9 / R1 / R1a / cursor-edge"
+    },
+    {
+      "id": "waiting_user",
+      "reachable": false,
+      "stage": 1,
+      "rule": "WAITING_USER 在阶段 1 不可达：插话走队列，会议保持 DISCUSSING/PAUSED",
+      "frontend": "不得依赖该状态做任何界面分支",
+      "stage1Reachable": [
+        "IDLE",
+        "INITIALIZING",
+        "DISCUSSING",
+        "PAUSED",
+        "COMPLETED",
+        "ERROR"
+      ],
+      "unreachableInStage1": [
+        "WAITING_USER",
+        "SUMMARIZING"
+      ],
+      "test": "W1 / W2"
+    },
+    {
+      "id": "persist_failure",
+      "rule": "写库失败不得静默：关键写（建会/启动）失败必须 500 并回滚；运行中失败必须 degraded 可见",
+      "criticalWrites": {
+        "meetings.create": "saveMeeting/快照/账本任一失败 → 500 persist_failed + deleteMeeting 回滚 + 不返回 meetingId",
+        "meetings.start": "INITIALIZING 落库失败 → 500 persist_failed + 状态回 IDLE + 上游调用数=0"
+      },
+      "runtimeFailure": {
+        "http": "不改变已返回的 200，但必须在快照里显式 degraded",
+        "snapshot": "persistence.degraded=true / failures / lastError / lastFailureAt / episodes / blockedTurns",
+        "event": "persist_error（每个降级周期只发一次，避免刷屏；后续失败只累加 failures 并刷新 lastError）",
+        "recovery": "下一次写成功 → degraded=false / recoveredAt 置位 / persist_recovered 一次 / 补写事件表",
+        "blockNewTurns": "degraded 期间新 Turn 先探测写，失败则拒绝启动（reason=persistence_degraded、上游 0 次）",
+        "inFlight": "在飞 Turn 继续跑到终态，不中止、不丢结果",
+        "invariant": "已持久化快照的 seq 不得大于已持久化事件的最大 seq（不允许出现只有快照知道的幻影状态）"
+      },
+      "crashRecovery": {
+        "trigger": "重启后会议行状态仍是 INITIALIZING/DISCUSSING/PAUSED",
+        "action": "以事件流为准重建文本，在飞 turn 记 aborted，会议收成 ERROR + stop.reason=process_restart",
+        "forbid": "恢复后再次 POST /start 必须 409（否则等于重复扣费）"
+      },
+      "test": "P1 / P2 / P3 / P4"
+    },
+    {
+      "id": "persist_degraded_lifecycle",
+      "rule": "存储降级是「可观察、可恢复、会阻止花钱」的状态，不是日志里的悄悄话",
+      "states": {
+        "enter": "任一写失败 → degraded=true、failures+1、episodes+1（同一周期内不重复 +1）",
+        "notify": "同一降级周期只发一次 persist_error（persist=false，库坏着不硬写）",
+        "block": "degraded 期间禁止启动新 Turn：每个想启动的 Turn 先做一次探测写；写不进去就拒绝，reason=persistence_degraded，且不发上游请求",
+        "inFlight": "已在运行的 Turn 继续跑到终态，结果照常进内存账本；不会被降级中止（中止只能由 stop/预算触发）",
+        "recover": "写成功只进入「恢复候选」：差集补写以单事务提交、回读校验 1..seq 无缺口且重投影 complete 后，才 degraded=false、recoveredAt 置位、发一次 persist_recovered（含 repairedEvents 与 verified）。任一步失败保持 degraded 且不宣告恢复",
+        "blockedOutcome": "blockedTurns>0 时会议最终 status=ERROR、stop.reason=persistence_degraded，绝不 COMPLETED"
+      },
+      "frontend": "degraded=true 时必须显示「本场未持久化，重启后会丢失」；收到 persist_recovered 才撤掉；blockedTurns>0 时不得把会议当成功",
+      "test": "G1 / G2 / P3"
+    },
+    {
+      "id": "snapshot_projection",
+      "rule": "快照是事件流的投影，不是内存的截图：seq 只能推进到已应用的事件，残缺时必须自证",
+      "recovery": {
+        "text": "按事件流的 agent_delta 逐字重建；快照更长且是重建结果的前缀时保留快照（snapshot_ahead_of_events），否则以事件为准",
+        "turns": "账本优先、事件补缺；账本缺失的 Turn 从事件补出并计入 mergedTurns，不丢内容",
+        "status": "有 meeting_end 就以它的 status 为准；会议行与事件不一致时记 status_mismatch",
+        "crash": "重启后仍是 INITIALIZING/DISCUSSING/PAUSED 的会议收成 ERROR + stop.reason=process_restart"
+      },
+      "seq": {
+        "rule": "snapshot.seq = projection.appliedSeq = 最后一条成功应用的事件 seq",
+        "recordAhead": "会议行 seq 大于事件最大 seq 时，取事件侧并记 record_ahead_of_events（不得声称比证据更完整）",
+        "unapplied": "遇到未知事件类型 / agentId 对不上 / 载荷损坏：立即停止推进，记 unapplied，complete=false",
+        "gap": "事件表缺 seq：继续应用但记 event_gap + missingSeqs，complete=false"
+      },
+      "frontend": "projection.complete=false → 进入只读的受损记录模式：只展示截至 appliedSeq 的可信内容、固定提示「本场记录不完整」、显示 appliedSeq/reasons；不得把 unapplied 之后的事件拼进正文，不得当作完整会议记录，不得无限自动重连重拉同一份不完整快照",
+      "test": "R1 / R2 / R3 / R4 / R5 / P4"
+    },
+    {
+      "id": "cursor_edges",
+      "endpoint": [
+        "meetings.events"
+      ],
+      "rule": "游标的「空 / 非法 / 越界 / 重复」必须有各自明确的 HTTP 结果，前后端按 code+reason 对齐",
+      "matrix": {
+        "noCursor": "200 + 首帧 event: snapshot",
+        "emptyString": "200 + 首帧 event: snapshot（等同没有游标）",
+        "explicitZero": "409 replay_unavailable（窗口已裁剪时）",
+        "validInteger": "200，从该 seq 之后重放",
+        "nonInteger": "400 invalid_last_event_id / not_integer",
+        "negative": "400 invalid_last_event_id / negative",
+        "unsafeInteger": "400 invalid_last_event_id / out_of_range",
+        "duplicateQuery": "400 invalid_last_event_id / duplicate_param",
+        "mergedHeader": "400 invalid_last_event_id / duplicate_param",
+        "aheadOfLatest": "200，空重放"
+      },
+      "test": "cursor-edge / D0–D9"
+    },
+    {
+      "id": "p3_budget_gate",
+      "rule": "金额预算只在启动新 Turn 前检查；最后一个已启动的 Turn 会跑完并记账，因此可能超支",
+      "measured": {
+        "budget": 0.0001,
+        "spent": 0.000212,
+        "ratio": 2.12,
+        "test": "B1 / R2a"
+      },
+      "frontend": "必须明示「到达预算后不再启动新发言，但最后一条已开始的回答会跑完，可能超出预算」",
+      "test": "B1 / R2a"
+    },
+    {
+      "id": "projection_incomplete_readonly",
+      "endpoint": [
+        "meetings.snapshot",
+        "meetings.events"
+      ],
+      "rule": "projection.complete=false 时，服务端只投递截至 appliedSeq 的内容；前端进入只读的受损记录模式，不得把 unapplied 之后的事件拼进正文",
+      "server": {
+        "replay": "重启后 log 只保留 seq<=appliedSeq 的事件；eventsSince(lastEventId) 永远不会返回 seq>appliedSeq 的事件",
+        "cursorAhead": "客户端给出 lastEventId>appliedSeq 时返回空重放（200、0 帧），不伪造内容、不 500",
+        "noFabrication": "无法应用的事件不会被「修好后再发」；它只在 unapplied[] 里出现",
+        "controlEndpoints": "恢复后的会议必然是终态（COMPLETED/ERROR），hold/pause/resume/stop/skip/interject/end 一律 409 meeting_finished；display/release 在未冻结时是 200 + display_not_held 的纯 no-op；实测 seq/事件数/账本/正文全部不变（I7/I8）",
+        "readonlyIsNotServerInvariant": "『只读』是前端交互约束，不是服务端新增的不变量：服务端只保证不投递越界事件，状态变更端点靠终态守卫天然拒绝。若将来放开终态操作，必须先加 409 projection_incomplete 闸门"
+      },
+      "frontend": "进入只读的受损记录模式：只展示截至 appliedSeq 的可信内容；固定提示「本场记录不完整」；显示 appliedSeq / reasons / unapplied；不得把 unapplied 之后的事件拼进正文；不得标记为完整会议记录；不得无限自动重连反复拉同一份不完整快照",
+      "test": "I1 / I2 / I3 / I4"
+    },
+    {
+      "id": "persist_recovered_ordering",
+      "endpoint": [
+        "meetings.snapshot",
+        "meetings.events"
+      ],
+      "rule": "persist_recovered 只能在「探测写成功 → 差集补写 → 事务提交 → 回读校验无缺口且重投影 complete」全部满足之后发出",
+      "order": [
+        "探测写入成功（saveMeeting/saveSnapshot/saveLedger/saveTurns 四次写全部 ok）",
+        "按 store.eventsSince(id,0) 求差集，得到缺失事件集合（不得用 lastPersistedSeq+1 当水位）",
+        "store.appendEvents 单事务提交（BEGIN IMMEDIATE / COMMIT；失败 ROLLBACK）",
+        "回读校验：1..seq 连续无缺口，且重投影 complete、appliedSeq===seq",
+        "持久化健康状态：degraded=false / recoveredAt 由 store.saveHealth **单事务**写进会议行与快照（BEGIN IMMEDIATE / COMMIT；失败 ROLLBACK），并确认提交成功——不允许两次独立提交留下 torn state",
+        "以上全部通过后才发 persist_recovered（失败则回退为 degraded=true，且不发）"
+      ],
+      "failure": "任一步失败：保持 degraded=true，不发 persist_recovered，recoveredAt 不变；只累加 failures 并更新 lastError。健康状态写入失败时必须把内存的 degraded/recoveredAt 回退，绝不对外宣布恢复",
+      "healthAtomicity": "会议行与快照必须同一事务提交：若会议行已写、快照写失败，必须整体 ROLLBACK，不得留下 meeting.degraded=false / snapshot.degraded=true 的分裂状态",
+      "inflightTurn": "崩溃时在飞的 Turn：不伪造 agent_done，agent 标 aborted，cost/usage 保持 null（不折算 0），账本补出 status=aborted 的 Turn 并计入 mergedTurns",
+      "test": "O1 / O2 / O3 / O4 / O5 / O6 / O7 / O8"
+    },
+    {
+      "id": "turnid_uniqueness",
+      "endpoint": [
+        "meetings.events",
+        "meetings.ledger"
+      ],
+      "rule": "turnId 格式 trn_{meetingId}_{agentId}_{该参与者第几次发言}，在会议内唯一；事件与账本一一对应",
+      "assertions": [
+        "同一会议同一轮三个参与者并发启动 → 三个 turnId 互不相同",
+        "同一参与者跨轮次 → turnId 不同（turnCount 递增）",
+        "每个 turn_start 的 turnId 有且只有一条终态事件（agent_done/agent_error/agent_aborted）",
+        "账本 turns 的 turnId 集合与事件终态 turnId 集合一致（skip 不计，skip 没有 Turn）",
+        "进程重启后历史 turnId 逐字不变，不重建、不冲突（turns 表主键不报 UNIQUE）"
+      ],
+      "test": "T1 / T2 / T3 / T4"
+    }
+  ],
+  "errorCodes": [
+    {
+      "code": "no_model_selected",
+      "http": 400
+    },
+    {
+      "code": "unknown_participant",
+      "http": 400
+    },
+    {
+      "code": "missing_credential",
+      "http": 400
+    },
+    {
+      "code": "invalid_request",
+      "http": 400
+    },
+    {
+      "code": "invalid_budget",
+      "http": 400
+    },
+    {
+      "code": "invalid_attachment",
+      "http": 400
+    },
+    {
+      "code": "invalid_budget_amount",
+      "http": 400
+    },
+    {
+      "code": "budget_currency_required",
+      "http": 400
+    },
+    {
+      "code": "invalid_on_exceed",
+      "http": 400
+    },
+    {
+      "code": "invalid_unknown_policy",
+      "http": 400
+    },
+    {
+      "code": "empty_interjection",
+      "http": 400
+    },
+    {
+      "code": "invalid_last_event_id",
+      "http": 400,
+      "reasons": [
+        "not_integer",
+        "negative",
+        "out_of_range",
+        "duplicate_param"
+      ],
+      "note": "空字符串不算非法：等同「没有游标」，返回 200 + snapshot"
+    },
+    {
+      "code": "meeting_not_found",
+      "http": 404
+    },
+    {
+      "code": "participant_not_found",
+      "http": 404
+    },
+    {
+      "code": "not_found",
+      "http": 404
+    },
+    {
+      "code": "endpoint_not_found",
+      "http": 404
+    },
+    {
+      "code": "meeting_finished",
+      "http": 409
+    },
+    {
+      "code": "meeting_not_started",
+      "http": 409
+    },
+    {
+      "code": "meeting_already_started",
+      "http": 409
+    },
+    {
+      "code": "no_active_turn",
+      "http": 409
+    },
+    {
+      "code": "turn_in_flight",
+      "http": 409
+    },
+    {
+      "code": "turn_already_completed",
+      "http": 409
+    },
+    {
+      "code": "no_pending_turn",
+      "http": 409
+    },
+    {
+      "code": "ambiguous_endpoint",
+      "http": 409
+    },
+    {
+      "code": "replay_unavailable",
+      "http": 409
+    },
+    {
+      "code": "persist_failed",
+      "http": 500
+    },
+    {
+      "code": "summary_failed",
+      "http": 500
+    }
+  ],
+  "idempotentCodes": [
+    "already_skipped",
+    "display_already_held",
+    "display_not_held",
+    "meeting_already_paused",
+    "meeting_not_paused"
+  ],
+  "events": [
+    {
+      "type": "snapshot",
+      "kind": "frame",
+      "status": "verified",
+      "test": "e2e 自检3",
+      "when": "SSE 建连且无 Last-Event-ID，或 mode=replay 之外的首帧"
+    },
+    {
+      "type": "meeting_created",
+      "status": "implemented_untested",
+      "payload": [
+        "topic",
+        "agents",
+        "maxRounds",
+        "budget",
+        "attachments?"
+      ]
+    },
+    {
+      "type": "budget_warning",
+      "status": "verified",
+      "test": "R2b",
+      "payload": [
+        "code",
+        "message",
+        "affected",
+        "appliedPolicy"
+      ]
+    },
+    {
+      "type": "round_start",
+      "status": "implemented_untested",
+      "payload": [
+        "round"
+      ]
+    },
+    {
+      "type": "round_end",
+      "status": "verified",
+      "test": "v21-revision / S2–S6",
+      "payload": [
+        "round"
+      ]
+    },
+    {
+      "type": "turn_start",
+      "status": "verified",
+      "test": "e2e 自检1 / C1",
+      "payload": [
+        "agentId",
+        "turnId",
+        "round",
+        "turnCount",
+        "purpose?"
+      ]
+    },
+    {
+      "type": "agent_delta",
+      "status": "verified",
+      "test": "e2e 自检1/3",
+      "payload": [
+        "agentId",
+        "turnId",
+        "round",
+        "text",
+        "flushed?"
+      ]
+    },
+    {
+      "type": "agent_progress",
+      "status": "verified",
+      "test": "R1a",
+      "payload": [
+        "agentId",
+        "turnId",
+        "heldChars",
+        "displayHeld",
+        "finalPending?"
+      ]
+    },
+    {
+      "type": "agent_done",
+      "status": "verified",
+      "test": "e2e / C1",
+      "payload": [
+        "agentId",
+        "turnId",
+        "round",
+        "chars",
+        "ttftMs",
+        "totalMs",
+        "abortLatencyMs",
+        "usage",
+        "cost",
+        "costReason",
+        "costCurrency"
+      ]
+    },
+    {
+      "type": "agent_aborted",
+      "status": "verified",
+      "test": "e2e 自检2 / C2",
+      "payload": [
+        "agentId",
+        "turnId",
+        "round",
+        "chars",
+        "abortLatencyMs",
+        "usage",
+        "cost",
+        "costReason",
+        "costCurrency"
+      ]
+    },
+    {
+      "type": "agent_error",
+      "status": "verified",
+      "test": "e2e 自检6 / C3",
+      "payload": [
+        "agentId",
+        "turnId",
+        "round",
+        "code",
+        "message"
+      ]
+    },
+    {
+      "type": "agent_skipped",
+      "status": "verified",
+      "test": "S2–S6 / R1b / R2a / G1",
+      "payload": [
+        "agentId",
+        "round",
+        "reason",
+        "scope?",
+        "detail?"
+      ],
+      "note": "reason=user_skip 必须带 scope；reason=persistence_degraded 表示存储写不进去、这个 Turn 根本没启动（0 费用）；其余为调度器判定"
+    },
+    {
+      "type": "display_held",
+      "status": "verified",
+      "test": "R1a",
+      "payload": [
+        "inFlight",
+        "note"
+      ]
+    },
+    {
+      "type": "display_released",
+      "status": "implemented_untested",
+      "payload": [
+        "flushed",
+        "events"
+      ]
+    },
+    {
+      "type": "meeting_paused",
+      "status": "verified",
+      "test": "R1b/R1c / S2–S6",
+      "payload": [
+        "inFlight",
+        "waiting",
+        "note"
+      ]
+    },
+    {
+      "type": "meeting_resumed",
+      "status": "implemented_untested",
+      "payload": [
+        "restoredStatus",
+        "released"
+      ]
+    },
+    {
+      "type": "turn_gated",
+      "status": "implemented_untested",
+      "payload": [
+        "waiting"
+      ]
+    },
+    {
+      "type": "user_message",
+      "status": "verified",
+      "test": "W1 期间发送插话",
+      "payload": [
+        "text",
+        "target"
+      ]
+    },
+    {
+      "type": "stop_reason",
+      "status": "implemented_untested",
+      "payload": [
+        "reason",
+        "code",
+        "stoppedAt",
+        "detail"
+      ]
+    },
+    {
+      "type": "meeting_end",
+      "status": "verified",
+      "test": "e2e 自检2/6 / R2a / C2 / E1 / G1",
+      "payload": [
+        "status",
+        "stop",
+        "doneTurns",
+        "abortedTurns",
+        "errorTurns",
+        "blockedTurns",
+        "ledger",
+        "costUnknownTurns"
+      ],
+      "note": "v1.1.1 删除 costTotal/costCurrency：单值合计会被读成跨币种总花费；费用只走 ledger.byCurrency + ledger.unknown。blockedTurns>0 时 status 必为 ERROR、stop.reason=persistence_degraded"
+    },
+    {
+      "type": "meeting_error",
+      "status": "implemented_untested",
+      "payload": [
+        "code",
+        "message"
+      ]
+    },
+    {
+      "type": "persist_error",
+      "status": "verified",
+      "test": "P3 / G1",
+      "payload": [
+        "message",
+        "failures",
+        "degraded"
+      ],
+      "note": "每个降级周期只发一次；后续失败只累加 snapshot.persistence.failures 并刷新 lastError"
+    },
+    {
+      "type": "persist_recovered",
+      "status": "verified",
+      "test": "G2 / O1 / O2 / O3",
+      "payload": [
+        "failures",
+        "repairedEvents",
+        "fromSeq",
+        "recoveredAt",
+        "verified"
+      ],
+      "note": "与 persist_error 配对。发出前置条件：探测写成功 + 差集补写单事务提交 + 回读校验无缺口且重投影 complete。verified={complete,appliedSeq} 是该次校验结果，仅作诊断。补写失败不得发出。"
+    }
+  ]
+}

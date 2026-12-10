@@ -1,0 +1,4 @@
+# Preserve the exact bytes required by the contract freeze checks.
+/contract/contract.json -text
+/contract/roundtable.types.ts -text
+/contract/freeze.json -text

@@ -1,0 +1,139 @@
+{
+  "runAt": "2026-12-10T16:27:20.640Z",
+  "suite": "m3-mainline",
+  "total": 3,
+  "passed": 3,
+  "failed": 0,
+  "results": [
+    {
+      "name": "M1 主链路：建会(IDLE/零上游) → 启动 → 并发 → 2 轮 → 插话加轮 → COMPLETED",
+      "pass": true,
+      "ms": 5259,
+      "detail": {
+        "pass": true,
+        "create": {
+          "http": 201,
+          "status": "IDLE",
+          "seq": 0,
+          "upstream": 0
+        },
+        "start": 200,
+        "skewMs": 1,
+        "rounds": [
+          1,
+          2,
+          3
+        ],
+        "interject": {
+          "http": 200,
+          "queued": true
+        },
+        "interjectionEvent": {
+          "text": "请补一句结论",
+          "seq": 54
+        },
+        "status": "COMPLETED",
+        "turns": 6,
+        "turnStatuses": [
+          "done"
+        ],
+        "meetingEnd": {
+          "doneTurns": 6,
+          "abortedTurns": 0,
+          "blockedTurns": 0
+        },
+        "seqRange": [
+          1,
+          147
+        ],
+        "contiguous": true,
+        "projection": {
+          "complete": true,
+          "appliedSeq": 147,
+          "missingSeqs": [],
+          "unapplied": [],
+          "reasons": [],
+          "mergedTurns": 0
+        }
+      }
+    },
+    {
+      "name": "M2 暂停/恢复 + skip：暂停期间不起新 Turn；恢复后第 2 轮只有未被 skip 的人发言",
+      "pass": true,
+      "ms": 5360,
+      "detail": {
+        "pass": true,
+        "pause": {
+          "http": 200,
+          "status": "PAUSED",
+          "event": true
+        },
+        "noNewTurnWhilePaused": {
+          "atPause": 2,
+          "afterSettle": 2
+        },
+        "skip": {
+          "http": 200,
+          "code": null,
+          "round": 2,
+          "scope": "next_round"
+        },
+        "skipEvent": {
+          "agentId": "mockA",
+          "round": 2,
+          "reason": "user_skip"
+        },
+        "resume": {
+          "http": 200,
+          "restoredStatus": "DISCUSSING"
+        },
+        "round2Turns": [
+          {
+            "agentId": "mockB",
+            "status": "done"
+          }
+        ],
+        "status": "COMPLETED"
+      }
+    },
+    {
+      "name": "M3 单条停止 + 结束：/stop 只中止一条，另一条照常；会议继续并正常收尾",
+      "pass": true,
+      "ms": 2233,
+      "detail": {
+        "pass": true,
+        "stop": {
+          "http": 200,
+          "turnId": "trn_m_820ad489-3e00-4e42-b8b7-875813c1967b_mockB_1"
+        },
+        "round1": {
+          "mockA": "done",
+          "mockB": "aborted",
+          "mockB_turnId": "trn_m_820ad489-3e00-4e42-b8b7-875813c1967b_mockB_1"
+        },
+        "round2": [
+          {
+            "agentId": "mockA",
+            "status": "done"
+          },
+          {
+            "agentId": "mockB",
+            "status": "done"
+          }
+        ],
+        "abortedTotal": 1,
+        "status": "COMPLETED",
+        "seqContiguous": true,
+        "projection": {
+          "complete": true,
+          "appliedSeq": 72,
+          "missingSeqs": [],
+          "unapplied": [],
+          "reasons": [],
+          "mergedTurns": 0
+        }
+      }
+    }
+  ],
+  "upstream": "mock-upstream（不是厂商 API）"
+}

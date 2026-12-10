@@ -1,0 +1,271 @@
+{
+  "runId": "2026-12-10T16:28:44.576Z",
+  "totalMs": 13186,
+  "real": false,
+  "results": [
+    {
+      "name": "R1a 暂停显示：推流停、上游继续、释放后逐字补齐",
+      "pass": true,
+      "ms": 1736,
+      "detail": {
+        "pass": true,
+        "deltasDuringHold": 0,
+        "textGrewWhileHeld": "3 -> 54",
+        "flushedEvents": 2,
+        "flushedChars": 89,
+        "progressEvents": 5,
+        "progressLeakedText": false,
+        "replayEqualsSnapshot": true,
+        "flushedFlagOnFirstEvent": true
+      }
+    },
+    {
+      "name": "R1a2 暂停显示不影响会议状态（不进入 PAUSED）",
+      "pass": true,
+      "ms": 3394,
+      "detail": {
+        "pass": true,
+        "displayHeld": true,
+        "meetingPaused": false,
+        "status": "DISCUSSING"
+      }
+    },
+    {
+      "name": "R1b 暂停会议：在飞 turn 跑完、不起新 turn、恢复后补齐",
+      "pass": true,
+      "ms": 4126,
+      "detail": {
+        "pass": true,
+        "pauseResult": {
+          "ok": true,
+          "already": false,
+          "inFlight": [
+            "mockA",
+            "mockB"
+          ],
+          "waiting": 0
+        },
+        "inFlightCompletedWhilePaused": true,
+        "round2TurnsWhilePaused": 0,
+        "statusWhilePaused": "PAUSED",
+        "resumeResult": {
+          "ok": true,
+          "already": false,
+          "restoredStatus": "DISCUSSING",
+          "released": 1
+        },
+        "round2StartedAfterResume": true
+      }
+    },
+    {
+      "name": "R1c 控制指令幂等：重复暂停/重复释放不产生副作用",
+      "pass": true,
+      "ms": 527,
+      "detail": {
+        "pass": true,
+        "pause": [
+          false,
+          true
+        ],
+        "hold": [
+          false,
+          true,
+          true
+        ],
+        "resumeAlready": true,
+        "pauseEvents": 1,
+        "holdEvents": 1,
+        "statusAfterFinished": 409
+      }
+    },
+    {
+      "name": "R1d 旧 /pause 被明确拒绝（不再承担双重语义）",
+      "pass": true,
+      "ms": 513,
+      "detail": {
+        "pass": true,
+        "status": 409,
+        "code": "ambiguous_endpoint",
+        "use": [
+          "POST /api/meetings/{id}/display/hold",
+          "POST /api/meetings/{id}/meeting/pause"
+        ]
+      }
+    },
+    {
+      "name": "R2a 金额预算耗尽：不再起新 turn、会议不判失败、金额不超支",
+      "pass": true,
+      "ms": 560,
+      "detail": {
+        "pass": true,
+        "turnStarted": 1,
+        "skipped": [
+          "amount_budget_exhausted"
+        ],
+        "meetingStatus": "COMPLETED",
+        "stopReason": "budget_exceeded",
+        "usd": {
+          "knownCost": 0.000212,
+          "turns": 1,
+          "budget": 0.0001,
+          "remaining": 0
+        },
+        "hasTotalField": false
+      }
+    },
+    {
+      "name": "R2b 只设金额预算 + 费用未知模型：必须告警并施加默认调用上限",
+      "pass": true,
+      "ms": 577,
+      "detail": {
+        "pass": true,
+        "warnings": [
+          "unknown_cost_default_cap_applied"
+        ],
+        "events": [
+          "unknown_cost_default_cap_applied"
+        ],
+        "turnStarted": 1,
+        "skipped": [
+          "unknown_cost_call_cap_reached",
+          "unknown_cost_call_cap_reached"
+        ],
+        "unknownBucket": {
+          "turns": 1,
+          "inputTokens": 180,
+          "outputTokens": 16,
+          "reasons": {
+            "unknown": 1
+          },
+          "costIsZero": false
+        },
+        "usdBucket": {
+          "knownCost": 0,
+          "turns": 0,
+          "budget": 0.001,
+          "remaining": 0.001
+        }
+      }
+    },
+    {
+      "name": "R2c 跨币种分账：两币种各自记账，不产生合计字段",
+      "pass": true,
+      "ms": 1710,
+      "detail": {
+        "pass": true,
+        "usd": {
+          "knownCost": 0.000212,
+          "turns": 1,
+          "budget": 1,
+          "remaining": 0.999788
+        },
+        "cny": {
+          "knownCost": 0.000232,
+          "turns": 1,
+          "budget": null,
+          "remaining": null
+        },
+        "inScope": [
+          "mockA"
+        ],
+        "outOfScope": [
+          "mockB"
+        ],
+        "warnings": [
+          "currency_out_of_budget_scope"
+        ]
+      }
+    },
+    {
+      "name": "R2d 非法预算被拒绝（金额非正 / 币种缺失）",
+      "pass": true,
+      "ms": 4,
+      "detail": {
+        "pass": true,
+        "neg": [
+          "invalid_budget_amount"
+        ],
+        "noCur": [
+          "budget_currency_required"
+        ]
+      }
+    },
+    {
+      "name": "R3a 能力按 厂商×模型×通道 三元组记录，结构自洽",
+      "pass": true,
+      "ms": 6,
+      "detail": {
+        "pass": true,
+        "violations": [],
+        "deepseek": {
+          "cancellation": {
+            "value": true,
+            "status": "verified",
+            "evidence": {
+              "source": "test/last-run.json#real[2]",
+              "measured": {
+                "stopToSocketCloseMs": 1
+              }
+            }
+          },
+          "toolCalling": {
+            "value": null,
+            "status": "unverified",
+            "evidence": {
+              "source": "未测：未发 tools 请求",
+              "measured": null
+            }
+          }
+        },
+        "qwen": {
+          "structuredOutput": {
+            "value": null,
+            "status": "unverified",
+            "evidence": {
+              "source": "未测",
+              "measured": null
+            }
+          },
+          "usageCachedTokens": {
+            "value": true,
+            "status": "declared",
+            "evidence": {
+              "source": "help.aliyun.com/zh/model-studio/qwen-api-via-openai-chat-completions（prompt_tokens_details.cached_tokens）",
+              "measured": null
+            }
+          }
+        },
+        "openai": {
+          "streaming": {
+            "value": null,
+            "status": "unknown",
+            "evidence": null
+          },
+          "toolCalling": {
+            "value": null,
+            "status": "unknown",
+            "evidence": null
+          }
+        }
+      }
+    },
+    {
+      "name": "R3b 同厂商不同模型、不同厂商之间，能力不得被批量复用",
+      "pass": true,
+      "ms": 4,
+      "detail": {
+        "pass": true,
+        "sameVendorCancellation": [
+          "verified",
+          "unverified"
+        ],
+        "crossVendorPrice": [
+          "verified",
+          "declared"
+        ],
+        "identityOk": true,
+        "untestedVendorDefaultsToUnknown": "unknown"
+      }
+    }
+  ]
+}

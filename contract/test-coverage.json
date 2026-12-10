@@ -1,0 +1,48 @@
+{
+  "note": "契约冻结后不得修改 contract.json（包括 endpoints[].status）。这张表记录「冻结时标 implemented_untested、但实现侧已经补上专属测试」的端点。它不是契约的一部分，不改变任何接口语义；契约里的 status 保持冻结时的登记值，两者不矛盾：status 是登记状态，本表是测试覆盖状态。",
+  "contractVersion": "1.1.1",
+  "revision": "final-review-3",
+  "updatedAt": "2026-12-06",
+  "entries": [
+    {
+      "endpoint": "meetings.end",
+      "method": "POST",
+      "path": "/api/meetings/{id}/end",
+      "contractStatusAtFreeze": "implemented_untested",
+      "coverage": "verified",
+      "verifiedAt": "2026-12-06",
+      "suite": "phase05/tests/v111-controls.mjs",
+      "script": "test:controls",
+      "cases": ["E1", "E2"],
+      "evidence": "phase05/test/v111-controls.json",
+      "asserts": [
+        "200 {ok:true} → status=COMPLETED、stop.reason=code=user_end",
+        "meeting_end 恰 1 条，载荷含 status/stop/doneTurns/abortedTurns/errorTurns/blockedTurns/ledger/costUnknownTurns",
+        "在飞 Turn 收 aborted（同 turnId 无 agent_done），seq 不再自增",
+        "重复调用 409 meeting_finished；meeting_end 与 stop_reason 均不重复发；seq 不变"
+      ]
+    },
+    {
+      "endpoint": "meetings.stop.alias",
+      "method": "POST",
+      "path": "/api/meetings/{id}/stop",
+      "contractStatusAtFreeze": "implemented_untested",
+      "coverage": "verified",
+      "verifiedAt": "2026-12-06",
+      "suite": "phase05/tests/v111-controls.mjs",
+      "script": "test:controls",
+      "cases": ["E3", "E4", "E5"],
+      "evidence": "phase05/test/v111-controls.json",
+      "asserts": [
+        "200 {ok,agentId,turnId,requestedAt}；agent_aborted 与账本同 turnId 均为 aborted",
+        "上游 socket 真被断开（mock /__probe 的 closes 增量为正）",
+        "未知参与者 / 缺 agentId → 404 participant_not_found；无在飞 Turn → 409 no_active_turn；已结束 → 409 meeting_finished",
+        "/agent/{id}/stop 别名与 /stop 同响应键、同错误码"
+      ]
+    }
+  ],
+  "notCovered": [
+    "本表只登记「已补测」的两个端点；其余 verified 端点的覆盖散落在 test:v111 / test:cursor / test:incomplete / test:order 等套件，未在此重复登记",
+    "本表不证明测试当前是否通过；通过与否以各套件的 JSON 结果与 CI 为准"
+  ]
+}

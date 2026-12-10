@@ -1,0 +1,266 @@
+{
+  "runAt": "2026-12-10T16:27:47.384Z",
+  "suite": "v111-final",
+  "total": 10,
+  "passed": 10,
+  "failed": 0,
+  "tookMs": 11189,
+  "results": [
+    {
+      "name": "D0 无游标：首帧是 snapshot，不是重放",
+      "pass": true,
+      "ms": 692,
+      "detail": {
+        "pass": true,
+        "http": 200,
+        "firstEvent": "snapshot",
+        "snapshotSeq": 22
+      }
+    },
+    {
+      "name": "D1–D5 显式游标矩阵：0 与 earliest-2 必须 409，earliest-1 起必须 200",
+      "pass": true,
+      "ms": 2235,
+      "detail": {
+        "pass": true,
+        "earliestSeq": 26,
+        "snapshotSeq": 50,
+        "exactAsRequested": true,
+        "requestedNumbers": {
+          "0": 409,
+          "24": 409,
+          "25": 200,
+          "50": 200
+        },
+        "matrix": {
+          "0": {
+            "http": 409,
+            "code": "replay_unavailable"
+          },
+          "24": {
+            "http": 409,
+            "code": "replay_unavailable"
+          },
+          "25": {
+            "http": 200
+          },
+          "26": {
+            "http": 200
+          },
+          "50": {
+            "http": 200
+          },
+          "no-cursor": {
+            "http": 200,
+            "firstEvent": "snapshot"
+          }
+        },
+        "fields": [
+          "ok",
+          "code",
+          "message",
+          "lastEventId",
+          "earliestSeq",
+          "snapshotSeq"
+        ]
+      }
+    },
+    {
+      "name": "D6 非法游标（abc / 负数 / 小数）→ 400 invalid_last_event_id，不得被当成 0",
+      "pass": true,
+      "ms": 12,
+      "detail": {
+        "pass": true,
+        "got": [
+          {
+            "v": "abc",
+            "http": 400,
+            "code": "invalid_last_event_id"
+          },
+          {
+            "v": "-1",
+            "http": 400,
+            "code": "invalid_last_event_id"
+          },
+          {
+            "v": "1.5",
+            "http": 400,
+            "code": "invalid_last_event_id"
+          }
+        ]
+      }
+    },
+    {
+      "name": "E1 跨币种会议：ledger 分币种记账，meeting_end 无 costTotal / costCurrency",
+      "pass": true,
+      "ms": 3079,
+      "detail": {
+        "pass": true,
+        "currencies": [
+          "USD",
+          "CNY"
+        ],
+        "USD": 0.000196,
+        "CNY": 0.001442,
+        "meetingEndKeys": [
+          "seq",
+          "eventId",
+          "meetingId",
+          "type",
+          "at",
+          "status",
+          "stop",
+          "doneTurns",
+          "abortedTurns",
+          "errorTurns",
+          "blockedTurns",
+          "ledger",
+          "costUnknownTurns"
+        ],
+        "ledgerHasTotal": false,
+        "ledgerCodeZero": false
+      }
+    },
+    {
+      "name": "E2 源码与契约里也不再有 costTotal / costCurrency 这两个字段",
+      "pass": true,
+      "ms": 3,
+      "detail": {
+        "pass": true,
+        "offenders": [],
+        "meetingEndPayload": [
+          "status",
+          "stop",
+          "doneTurns",
+          "abortedTurns",
+          "errorTurns",
+          "blockedTurns",
+          "ledger",
+          "costUnknownTurns"
+        ]
+      }
+    },
+    {
+      "name": "P1 建会写库失败 → 500 persist_failed + 回滚，不得留下会议 ID",
+      "pass": true,
+      "ms": 65,
+      "detail": {
+        "pass": true,
+        "http": 500,
+        "code": "persist_failed",
+        "bodyKeys": [
+          "ok",
+          "code",
+          "message"
+        ],
+        "failedWrites": [
+          "saveCheckpoint"
+        ],
+        "returnedMeetingId": null,
+        "rowLeftInDb": false
+      }
+    },
+    {
+      "name": "P2 /start 写库失败 → 500 persist_failed，状态回 IDLE，且零上游调用",
+      "pass": true,
+      "ms": 577,
+      "detail": {
+        "pass": true,
+        "start": {
+          "http": 500,
+          "code": "persist_failed"
+        },
+        "statusAfter": "IDLE",
+        "upstreamRequests": 0,
+        "degraded": true,
+        "lastError": "injected claimStart failure"
+      }
+    },
+    {
+      "name": "P3 运行中写库失败 → 快照显式 degraded + persist_error 事件，不静默",
+      "pass": true,
+      "ms": 2713,
+      "detail": {
+        "pass": true,
+        "degraded": true,
+        "failures": 30,
+        "lastError": "injected saveCheckpoint failure",
+        "persistErrorEvents": 1,
+        "inMemorySeq": 33,
+        "persistedSeq": 3,
+        "persistedMaxEventSeq": 4,
+        "noPhantomPersistedState": true,
+        "finalStatus": "COMPLETED"
+      }
+    },
+    {
+      "name": "P4 进程 SIGKILL 后重启：仓储可恢复、状态不倒退、不得允许再次 start",
+      "pass": true,
+      "ms": 718,
+      "detail": {
+        "pass": true,
+        "killedBy": "SIGKILL",
+        "recoveredStatus": "ERROR",
+        "stopReason": "process_restart",
+        "seq": 13,
+        "persistedMaxSeq": 13,
+        "eventCount": 13,
+        "projection": {
+          "complete": true,
+          "appliedSeq": 13,
+          "missingSeqs": [],
+          "unapplied": [],
+          "reasons": [],
+          "mergedTurns": 2
+        },
+        "persistence": {
+          "degraded": false,
+          "failures": 0,
+          "lastError": null,
+          "lastFailureAt": null,
+          "recoveredAt": null,
+          "episodes": 0,
+          "blockedTurns": 0
+        },
+        "recordSeq": 13,
+        "seqEqualsMaxEvent": true,
+        "agents": [
+          {
+            "id": "cA",
+            "status": "aborted",
+            "chars": 18,
+            "replayed": 18
+          },
+          {
+            "id": "cB",
+            "status": "aborted",
+            "chars": 9,
+            "replayed": 9
+          }
+        ],
+        "textExact": true,
+        "turns": 2,
+        "turnStarts": 2,
+        "restartStart": {
+          "http": 409,
+          "code": "meeting_already_started"
+        }
+      }
+    },
+    {
+      "name": "W2 整场会议观察到的 status 全部落在阶段 1 白名单内，且不出现 WAITING_USER",
+      "pass": true,
+      "ms": 1067,
+      "detail": {
+        "pass": true,
+        "observed": [
+          "IDLE",
+          "DISCUSSING",
+          "COMPLETED"
+        ],
+        "unexpected": [],
+        "finalStatus": "COMPLETED"
+      }
+    }
+  ]
+}

@@ -1,0 +1,227 @@
+{
+  "runId": "2026-12-10T16:27:36.032Z",
+  "totalMs": 15238,
+  "node": "v22.23.2",
+  "results": [
+    {
+      "name": "C1 两步建会：创建只落库（IDLE / seq=0 / 上游请求 0）",
+      "pass": true,
+      "ms": 634,
+      "detail": {
+        "pass": true,
+        "http": 201,
+        "status": "IDLE",
+        "seq": 0,
+        "upstreamRequests": 0,
+        "warnings": [],
+        "budgetEcho": {
+          "amount": null,
+          "currency": null,
+          "inScope": []
+        }
+      }
+    },
+    {
+      "name": "C2 /start 才产生上游调用；重复 start 409（防重复扣费）",
+      "pass": true,
+      "ms": 575,
+      "detail": {
+        "pass": true,
+        "start1": "INITIALIZING",
+        "start2": 409,
+        "start2Code": "meeting_already_started",
+        "startAfterFinish": 409,
+        "upstreamRequests": 1,
+        "turnStarts": 1
+      }
+    },
+    {
+      "name": "C3 创建阶段校验：未知参与者 / 空选 / 缺凭据，均在花钱前 400",
+      "pass": true,
+      "ms": 9,
+      "detail": {
+        "pass": true,
+        "unknown": {
+          "http": 400,
+          "code": "unknown_participant",
+          "list": [
+            "not-exist"
+          ]
+        },
+        "empty": {
+          "http": 400,
+          "code": "no_model_selected"
+        },
+        "noTopic": {
+          "http": 400,
+          "code": "invalid_request"
+        },
+        "noCredential": {
+          "http": 400,
+          "code": "missing_credential",
+          "affected": [
+            "needsKey"
+          ]
+        },
+        "upstreamRequestsDuringValidation": 0
+      }
+    },
+    {
+      "name": "S1 skip 在 IDLE（未启动）→ 409 meeting_not_started",
+      "pass": true,
+      "ms": 5,
+      "detail": {
+        "pass": true,
+        "http": 409,
+        "code": "meeting_not_started",
+        "statusAfter": "IDLE"
+      }
+    },
+    {
+      "name": "S2–S6 skip 语义矩阵：在飞拒绝、已完成拒绝、暂停时作用于下一轮、幂等",
+      "pass": true,
+      "ms": 2272,
+      "detail": {
+        "pass": true,
+        "inFlight": {
+          "http": 409,
+          "code": "turn_in_flight",
+          "turnId": "trn_m_c81bb510-9cb6-43e5-bd1f-31a25b78d259_mockB_1"
+        },
+        "inFlightTurnCompleted": true,
+        "completed": {
+          "http": 409,
+          "code": "turn_already_completed"
+        },
+        "nextRound": {
+          "http": 200,
+          "ok": true,
+          "already": false,
+          "agentId": "mockB",
+          "round": 2,
+          "scope": "next_round",
+          "gated": true,
+          "requestedAt": 1796920043763
+        },
+        "duplicate": {
+          "http": 200,
+          "already": true,
+          "code": "already_skipped"
+        },
+        "unknownAgent": {
+          "http": 404,
+          "code": "participant_not_found"
+        },
+        "round2Starts": [
+          "mockA"
+        ],
+        "skipEvents": [
+          {
+            "agent": "mockB",
+            "round": 2,
+            "scope": "next_round"
+          }
+        ],
+        "ledgerCalls": {
+          "mockA": 2,
+          "mockB": 1
+        },
+        "mockBStatusInSnapshot": "skipped"
+      }
+    },
+    {
+      "name": "S7 skip 在已结束会议 → 409 meeting_finished",
+      "pass": true,
+      "ms": 576,
+      "detail": {
+        "pass": true,
+        "http": 409,
+        "code": "meeting_finished"
+      }
+    },
+    {
+      "name": "R1 replay_unavailable：过旧 lastEventId → 409（含 earliestSeq/snapshotSeq），snapshot 可整屏重建",
+      "pass": true,
+      "ms": 2152,
+      "detail": {
+        "pass": true,
+        "totalSeq": 50,
+        "http": 409,
+        "code": "replay_unavailable",
+        "earliestSeq": 26,
+        "snapshotSeq": 50,
+        "gapAfterSnapshotResume": 0,
+        "boundaryStatus": {
+          "atEarliestMinus1": 200,
+          "atSnapshotSeq": 200
+        }
+      }
+    },
+    {
+      "name": "P1 SQLite 仓储：重启后 /snapshot 与 /ledger 逐字一致，事件可重放",
+      "pass": true,
+      "ms": 5066,
+      "detail": {
+        "pass": true,
+        "dbFile": "roundtable.db",
+        "snapshotIdentical": true,
+        "ledgerIdentical": true,
+        "seq": {
+          "before": 98,
+          "after": 98
+        },
+        "turns": {
+          "before": 4,
+          "after": 4
+        },
+        "replayedTextEqualsSnapshot": true,
+        "replay": {
+          "events": 98,
+          "lastSeq": 98,
+          "matchesSnapshotSeq": true
+        },
+        "newMeetingAfterRestart": true,
+        "firstDiff": null,
+        "diffHint": null
+      }
+    },
+    {
+      "name": "W1 WAITING_USER 阶段 1 不可达（源码零赋值 + 运行期未出现）",
+      "pass": true,
+      "ms": 3373,
+      "detail": {
+        "pass": true,
+        "assignmentsFound": [],
+        "statusesObserved": [
+          "DISCUSSING",
+          "COMPLETED"
+        ],
+        "note": "插话走队列，会议保持 DISCUSSING；契约里保留枚举只为类型完整，前端不得依赖"
+      }
+    },
+    {
+      "name": "B1 金额预算闸门：最后一个已启动 Turn 会超支（给出前端文案所需倍数）",
+      "pass": true,
+      "ms": 548,
+      "detail": {
+        "pass": true,
+        "budgetAmount": 0.0001,
+        "spent": 0.000212,
+        "overshootRatio": 2.12,
+        "startedTurns": 1,
+        "stop": {
+          "reason": "budget_exceeded",
+          "code": "amount_budget_exhausted",
+          "at": 1796920056013,
+          "detail": {
+            "currency": "USD",
+            "spent": 0.000212,
+            "amount": 0.0001,
+            "participantId": "mockA"
+          }
+        },
+        "hasTotalField": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "_meta": {
+    "source": "phase05 服务端真实 HTTP 响应（上游为本地 mock-upstream 桩，不是真实厂商 API 验证）",
+    "recordedBy": "node contract/export-fixtures.mjs",
+    "capturedAt": "2026-12-05T17:03:30.638Z",
+    "endpoint": "meetings.create",
+    "implemented": true,
+    "purpose": "统一错误信封 { ok:false, code, message, ... } 的四类实例 + 废弃路由的 409",
+    "note": "前端按 code 分支，不看 message。legacy /pause 恒 409 ambiguous_endpoint，与「暂不暂停」无关。",
+    "ambiguousNote": "判「路由是否存在」必须用真实会议 id：未知 id 会先返回 404 meeting_not_found，这正是本文件保留 legacy_with_unknown_id 的原因——它证明 404 来自资源解析，不来自路由缺失。"
+  },
+  "cases": {
+    "empty_topic": {
+      "http": 400,
+      "body": {
+        "ok": false,
+        "code": "invalid_request",
+        "message": "topic 不能为空"
+      }
+    },
+    "unknown_participant": {
+      "http": 400,
+      "body": {
+        "ok": false,
+        "code": "unknown_participant",
+        "message": "以下参与者不存在：not-exist",
+        "unknown": [
+          "not-exist"
+        ]
+      }
+    },
+    "invalid_budget": {
+      "http": 400,
+      "body": {
+        "ok": false,
+        "code": "invalid_budget",
+        "message": "预算配置非法",
+        "errors": [
+          {
+            "code": "invalid_budget_amount",
+            "message": "金额预算必须是正数"
+          }
+        ]
+      }
+    },
+    "ambiguous_endpoint": {
+      "http": 409,
+      "body": {
+        "ok": false,
+        "code": "ambiguous_endpoint",
+        "message": "旧的 /pause 同时承担「暂停显示」和「暂停会议」两种语义，V2.1 起已拆分",
+        "use": [
+          "POST /api/meetings/{id}/display/hold",
+          "POST /api/meetings/{id}/meeting/pause"
+        ]
+      }
+    },
+    "legacy_with_unknown_id": {
+      "http": 404,
+      "body": {
+        "ok": false,
+        "code": "meeting_not_found",
+        "message": "会议不存在"
+      }
+    }
+  }
+}

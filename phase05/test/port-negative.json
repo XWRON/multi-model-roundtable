@@ -1,0 +1,72 @@
+{
+  "runAt": "2026-12-10T16:26:55.782Z",
+  "suite": "port-negative",
+  "total": 4,
+  "passed": 4,
+  "failed": 0,
+  "results": [
+    {
+      "name": "P1 真实 store.mjs：两个实现都有 10 个端口方法",
+      "pass": true,
+      "detail": {
+        "ok": true,
+        "count": 10,
+        "missing": []
+      }
+    },
+    {
+      "name": "P2 两类都缺 saveHealth → 必须失败（missing 含两个类）",
+      "pass": true,
+      "detail": {
+        "missing": [
+          "MemoryStore.saveHealth",
+          "SqliteStore.saveHealth"
+        ]
+      }
+    },
+    {
+      "name": "P3 只有 SqliteStore 缺 saveHealth → 失败且定位到类",
+      "pass": true,
+      "detail": {
+        "missing": [
+          "SqliteStore.saveHealth"
+        ],
+        "perClass": {
+          "MemoryStore": {
+            "ok": true,
+            "missing": []
+          },
+          "SqliteStore": {
+            "ok": false,
+            "missing": [
+              "saveHealth"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "P4 方法只剩注释、没有定义 → 必须失败（注释不能当真）",
+      "pass": true,
+      "detail": {
+        "missing": [
+          "MemoryStore.appendEvents",
+          "SqliteStore.appendEvents"
+        ],
+        "definitionsLeft": 0
+      }
+    }
+  ],
+  "portMethods": [
+    "saveMeeting",
+    "loadMeeting",
+    "appendEvent",
+    "eventsSince",
+    "saveSnapshot",
+    "loadSnapshot",
+    "saveLedger",
+    "saveTurns",
+    "appendEvents",
+    "saveHealth"
+  ]
+}

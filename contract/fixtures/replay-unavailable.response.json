@@ -1,0 +1,29 @@
+{
+  "_meta": {
+    "source": "phase05 服务端真实 HTTP 响应（上游为本地 mock-upstream 桩，不是真实厂商 API 验证）",
+    "recordedBy": "node contract/export-fixtures.mjs",
+    "capturedAt": "2026-12-05T17:03:30.638Z",
+    "endpoint": "meetings.events",
+    "implemented": true,
+    "purpose": "显式 lastEventId=0 在保留窗口被裁剪后必须 409；无游标则 200 + 首帧 snapshot——两者不能混为一谈",
+    "note": "没有游标时不会 409，而是首帧 event: snapshot。",
+    "boundary": "earliestSeq=26 时：0 → 409，24 → 409，25 → 200（首帧即重放），snapshotSeq(50) → 200",
+    "frontend": "任何 409 replay_unavailable 都按「窗口已裁剪」处理：拉 snapshot 整屏重建，从 snapshot.seq 续连。"
+  },
+  "explicitZero": {
+    "http": 409,
+    "body": {
+      "ok": false,
+      "code": "replay_unavailable",
+      "message": "lastEventId=0 早于保留窗口（最早 26），重放会产生缺口；请拉 snapshot 整屏重建",
+      "lastEventId": 0,
+      "earliestSeq": 26,
+      "snapshotSeq": 50
+    }
+  },
+  "earliestMinus1": {
+    "http": 200,
+    "note": "SSE 200，首帧是重放事件而不是 snapshot"
+  },
+  "snapshotSeq": 50
+}

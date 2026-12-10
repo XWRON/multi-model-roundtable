@@ -1,0 +1,123 @@
+{
+  "runAt": "2026-12-10T16:28:23.969Z",
+  "suite": "v111-turnid",
+  "total": 4,
+  "passed": 4,
+  "failed": 0,
+  "tookMs": 3554,
+  "results": [
+    {
+      "name": "T1 同轮三参与者并发：三个 turnId 互不相同；同一参与者跨轮也不同",
+      "pass": true,
+      "ms": 1,
+      "detail": {
+        "pass": true,
+        "rounds": [
+          {
+            "round": 1,
+            "turnIds": [
+              "trn_m_e4a54c41-917e-414f-9c20-5d990474eb2d_mockA_1",
+              "trn_m_e4a54c41-917e-414f-9c20-5d990474eb2d_mockB_1",
+              "trn_m_e4a54c41-917e-414f-9c20-5d990474eb2d_mockC_1"
+            ]
+          },
+          {
+            "round": 2,
+            "turnIds": [
+              "trn_m_e4a54c41-917e-414f-9c20-5d990474eb2d_mockA_2",
+              "trn_m_e4a54c41-917e-414f-9c20-5d990474eb2d_mockB_2",
+              "trn_m_e4a54c41-917e-414f-9c20-5d990474eb2d_mockC_2"
+            ]
+          }
+        ],
+        "allUnique": true,
+        "total": 6,
+        "runMs": 3424,
+        "perAgent": {
+          "mockA": [
+            "trn_m_e4a54c41-917e-414f-9c20-5d990474eb2d_mockA_1",
+            "trn_m_e4a54c41-917e-414f-9c20-5d990474eb2d_mockA_2"
+          ],
+          "mockB": [
+            "trn_m_e4a54c41-917e-414f-9c20-5d990474eb2d_mockB_1",
+            "trn_m_e4a54c41-917e-414f-9c20-5d990474eb2d_mockB_2"
+          ],
+          "mockC": [
+            "trn_m_e4a54c41-917e-414f-9c20-5d990474eb2d_mockC_1",
+            "trn_m_e4a54c41-917e-414f-9c20-5d990474eb2d_mockC_2"
+          ]
+        },
+        "formatOk": true
+      }
+    },
+    {
+      "name": "T2 每个 turn_start 恰好对应一条终态事件（同 turnId，不重不漏）",
+      "pass": true,
+      "ms": 1,
+      "detail": {
+        "pass": true,
+        "starts": 6,
+        "terminals": 6,
+        "duplicated": [],
+        "orphanTerminals": [],
+        "byType": {
+          "agent_done": 6
+        }
+      }
+    },
+    {
+      "name": "T3 账本 turns 的 turnId 与事件终态一一对应（agentId / round 也一致）",
+      "pass": true,
+      "ms": 0,
+      "detail": {
+        "pass": true,
+        "ledgerTurns": 6,
+        "noTurnId": 0,
+        "notInEvents": [],
+        "mismatched": [],
+        "sample": [
+          {
+            "turnId": "trn_m_e4a54c41-917e-414f-9c20-5d990474eb2d_mockA_1",
+            "agentId": "mockA",
+            "round": 1,
+            "status": "done"
+          },
+          {
+            "turnId": "trn_m_e4a54c41-917e-414f-9c20-5d990474eb2d_mockC_1",
+            "agentId": "mockC",
+            "round": 1,
+            "status": "done"
+          },
+          {
+            "turnId": "trn_m_e4a54c41-917e-414f-9c20-5d990474eb2d_mockB_1",
+            "agentId": "mockB",
+            "round": 1,
+            "status": "done"
+          }
+        ]
+      }
+    },
+    {
+      "name": "T4 重启后历史 turnId 逐字不变、不重建、不冲突（turns 主键不报 UNIQUE）",
+      "pass": true,
+      "ms": 36,
+      "detail": {
+        "pass": true,
+        "turnsBefore": 6,
+        "turnsAfter": 6,
+        "identical": true,
+        "eventsUnchanged": true,
+        "seqBefore": 134,
+        "seqAfter": 134,
+        "projection": {
+          "complete": true,
+          "appliedSeq": 134,
+          "missingSeqs": [],
+          "unapplied": [],
+          "reasons": [],
+          "mergedTurns": 0
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+node_modules/
+.env
+.env.local
+*.pem
+logs/
+test/last-run.json
+storage-state*.json
+auth.json
+data/
+.tmp/
+*.db
+*.db-wal
+*.db-shm

@@ -1,0 +1,69 @@
+{
+  "_meta": {
+    "source": "phase05 服务端真实 HTTP 响应（上游为本地 mock-upstream 桩，不是真实厂商 API 验证）",
+    "recordedBy": "node contract/export-fixtures.mjs",
+    "capturedAt": "2026-12-05T17:03:30.638Z",
+    "endpoint": "meetings.create",
+    "implemented": true,
+    "purpose": "两步建会第一步：status=IDLE、warnings 在花钱前就可见、budget 原样回显",
+    "note": "POST /api/meetings 的真实响应。status=IDLE 时上游调用数为 0。",
+    "request": {
+      "topic": "前端样本：两步建会",
+      "participantIds": [
+        "mockA",
+        "mockB"
+      ],
+      "maxRounds": 2,
+      "budget": {
+        "amount": 0.5,
+        "currency": "USD",
+        "onExceed": "stop_new_turns"
+      }
+    }
+  },
+  "response": {
+    "meetingId": "m1_mxanvy42",
+    "status": "IDLE",
+    "topic": "前端样本：两步建会",
+    "createdAt": "2026-12-05T17:03:30.674Z",
+    "participantIds": [
+      "mockA",
+      "mockB"
+    ],
+    "budget": {
+      "amount": 0.5,
+      "currency": "USD",
+      "onExceed": "stop_new_turns",
+      "unknownPolicy": {
+        "mode": "call_cap",
+        "maxCallsPerParticipant": 1,
+        "maxTokensTotal": null,
+        "explicit": false,
+        "budgetActive": true
+      },
+      "inScope": [],
+      "outOfScope": [],
+      "unknownModels": [
+        "mockA",
+        "mockB"
+      ]
+    },
+    "warnings": [
+      {
+        "code": "unknown_cost_default_cap_applied",
+        "message": "只设置了 USD 金额预算，但 2 个模型无核验价目；已对它们施加默认上限（每模型 1 次调用），不计入金额预算",
+        "affected": [
+          "mockA",
+          "mockB"
+        ],
+        "appliedPolicy": {
+          "mode": "call_cap",
+          "maxCallsPerParticipant": 1,
+          "maxTokensTotal": null,
+          "explicit": false,
+          "budgetActive": true
+        }
+      }
+    ]
+  }
+}

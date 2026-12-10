@@ -1,0 +1,17 @@
+{
+  "response": {
+    "ok": true,
+    "meetingId": "m1_mxanvy42",
+    "status": "INITIALIZING",
+    "startedAt": "2026-12-05T17:03:30.683Z"
+  },
+  "_meta": {
+    "source": "phase05 服务端真实 HTTP 响应（上游为本地 mock-upstream 桩，不是真实厂商 API 验证）",
+    "recordedBy": "node contract/export-fixtures.mjs",
+    "capturedAt": "2026-12-05T17:03:30.638Z",
+    "endpoint": "meetings.start",
+    "implemented": true,
+    "purpose": "两步建会第二步：INITIALIZING，允许重复调用被发现（409 meeting_already_started）",
+    "note": "POST /api/meetings/{id}/start。重复调用会 409 meeting_already_started。"
+  }
+}

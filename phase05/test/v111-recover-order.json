@@ -1,0 +1,324 @@
+{
+  "runAt": "2026-12-10T16:28:18.093Z",
+  "suite": "v111-recover-order",
+  "total": 8,
+  "passed": 8,
+  "failed": 0,
+  "tookMs": 16747,
+  "results": [
+    {
+      "name": "O1 时序：收到 persist_recovered 的那一刻，事件表已无缺口且重投影 complete",
+      "pass": true,
+      "ms": 3489,
+      "detail": {
+        "pass": true,
+        "degradedBefore": true,
+        "persistErrorCount": 1,
+        "recoveredEvent": {
+          "seq": 16,
+          "repairedEvents": 6,
+          "fromSeq": 9,
+          "verified": {
+            "complete": true,
+            "appliedSeq": 15
+          }
+        },
+        "gapsAtEventArrival": [],
+        "storedAtArrival": 20,
+        "dbWatermark": 20,
+        "meetingRowSeq": 20,
+        "persistenceAfter": {
+          "degraded": false,
+          "failures": 6,
+          "lastError": "injected appendEvent failure",
+          "lastFailureAt": 1796920081634,
+          "recoveredAt": 1796920081990,
+          "episodes": 1,
+          "blockedTurns": 0
+        }
+      }
+    },
+    {
+      "name": "O2 补写失败：保持 degraded、recoveredAt 为 null、不发 persist_recovered；修好后仍能恢复",
+      "pass": true,
+      "ms": 1827,
+      "detail": {
+        "pass": true,
+        "failuresBefore": 3,
+        "stuckPersistence": {
+          "degraded": true,
+          "failures": 4,
+          "lastError": "injected appendEvents failure",
+          "lastFailureAt": 1796920085333,
+          "recoveredAt": null,
+          "episodes": 1,
+          "blockedTurns": 0
+        },
+        "recoveredDuringFailure": 0,
+        "stillRunningWhenRetried": true,
+        "recoveredLater": true,
+        "finalPersistence": {
+          "degraded": false,
+          "failures": 4,
+          "lastError": "injected appendEvents failure",
+          "lastFailureAt": 1796920085333,
+          "recoveredAt": 1796920085752,
+          "episodes": 1,
+          "blockedTurns": 0
+        }
+      }
+    },
+    {
+      "name": "O3 恢复后重启：projection.complete 仍为 true，seq == 库内最大事件 seq",
+      "pass": true,
+      "ms": 1802,
+      "detail": {
+        "pass": true,
+        "storedMax": 41,
+        "finalSeqBeforeRestart": 41,
+        "seqAfterRestart": 41,
+        "projection": {
+          "complete": true,
+          "appliedSeq": 41,
+          "missingSeqs": [],
+          "unapplied": [],
+          "reasons": [],
+          "mergedTurns": 0
+        },
+        "persistence": {
+          "degraded": false,
+          "failures": 0,
+          "lastError": null,
+          "lastFailureAt": null,
+          "recoveredAt": null,
+          "episodes": 0,
+          "blockedTurns": 0
+        }
+      }
+    },
+    {
+      "name": "O4 在飞 Turn 崩溃：不伪造 agent_done、agent=aborted、usage/cost 为 null、账本补出 aborted",
+      "pass": true,
+      "ms": 722,
+      "detail": {
+        "pass": true,
+        "agentDoneEvents": 0,
+        "agentAbortedEvents": 0,
+        "agents": [
+          {
+            "id": "cA",
+            "status": "aborted",
+            "cost": null,
+            "usage": null
+          },
+          {
+            "id": "cB",
+            "status": "aborted",
+            "cost": null,
+            "usage": null
+          }
+        ],
+        "ledgerTurns": [
+          {
+            "turnId": "trn_m_73367eb6-130d-4793-bbbb-9af33d59803a_cA_1",
+            "agentId": "cA",
+            "status": "aborted",
+            "cost": null
+          },
+          {
+            "turnId": "trn_m_73367eb6-130d-4793-bbbb-9af33d59803a_cB_1",
+            "agentId": "cB",
+            "status": "aborted",
+            "cost": null
+          }
+        ],
+        "turnStarts": [
+          "trn_m_73367eb6-130d-4793-bbbb-9af33d59803a_cA_1",
+          "trn_m_73367eb6-130d-4793-bbbb-9af33d59803a_cB_1"
+        ],
+        "projection": {
+          "complete": true,
+          "appliedSeq": 13,
+          "missingSeqs": [],
+          "unapplied": [],
+          "reasons": [],
+          "mergedTurns": 2
+        }
+      }
+    },
+    {
+      "name": "O5 健康状态持久化：收到 persist_recovered 时库里已是 degraded=false + recoveredAt，重启后仍为 false，且不重发",
+      "pass": true,
+      "ms": 1820,
+      "detail": {
+        "pass": true,
+        "persistedAtEventArrival": {
+          "degraded": false,
+          "failures": 3,
+          "lastError": "injected appendEvent failure",
+          "lastFailureAt": 1796920089465,
+          "recoveredAt": 1796920089706,
+          "episodes": 1,
+          "blockedTurns": 0
+        },
+        "persistedAfterEnd": {
+          "degraded": false,
+          "failures": 3,
+          "lastError": "injected appendEvent failure",
+          "lastFailureAt": 1796920089465,
+          "recoveredAt": 1796920089706,
+          "episodes": 1,
+          "blockedTurns": 0
+        },
+        "persistedAfterRestart": {
+          "degraded": false,
+          "failures": 3,
+          "lastError": "injected appendEvent failure",
+          "lastFailureAt": 1796920089465,
+          "recoveredAt": 1796920089706,
+          "episodes": 1,
+          "blockedTurns": 0
+        },
+        "apiPersistenceAfterRestart": {
+          "degraded": false,
+          "failures": 0,
+          "lastError": null,
+          "lastFailureAt": null,
+          "recoveredAt": null,
+          "episodes": 0,
+          "blockedTurns": 0
+        },
+        "recoveredEvents": {
+          "inDb": 1,
+          "afterRestart": 1
+        },
+        "note": "重启后 API 的 persistence.recoveredAt 会归零（健康状态是「本进程」的诊断），但库里的 degraded=false 必须保留"
+      }
+    },
+    {
+      "name": "O6 健康状态持久化失败：不得宣布恢复（不发 persist_recovered、库里仍 degraded=true）",
+      "pass": true,
+      "ms": 1791,
+      "detail": {
+        "pass": true,
+        "announcedBeforeFix": 0,
+        "memoryPersistence": {
+          "degraded": true,
+          "failures": 4,
+          "lastError": "injected health persist failure: Converting circular structure to JSON\n    --> starting at object with constructor 'Object'\n    --- property 'self' closes the circle",
+          "lastFailureAt": 1796920091513,
+          "recoveredAt": null,
+          "episodes": 1,
+          "blockedTurns": 0
+        },
+        "persistedSnapshotPersistence": {
+          "degraded": true,
+          "failures": 3,
+          "lastError": "injected appendEvent failure",
+          "lastFailureAt": 1796920091271,
+          "recoveredAt": null,
+          "episodes": 1,
+          "blockedTurns": 0
+        },
+        "recoveredLater": true,
+        "finalPersistence": {
+          "degraded": false,
+          "failures": 4,
+          "lastError": "injected health persist failure: Converting circular structure to JSON\n    --> starting at object with constructor 'Object'\n    --- property 'self' closes the circle",
+          "lastFailureAt": 1796920091513,
+          "recoveredAt": 1796920092027,
+          "episodes": 1,
+          "blockedTurns": 0
+        },
+        "stillRunningWhenRetried": true
+      }
+    },
+    {
+      "name": "O7 健康状态双写原子性：快照写失败必须把会议行一起回滚，不留 torn state",
+      "pass": true,
+      "ms": 68,
+      "detail": {
+        "pass": true,
+        "threw": "Converting circular structure to JSON\n    --> starting at object with constructor 'Object'\n    --- property 'self' closes the circle",
+        "meetingRowAfterFailure": {
+          "topic": "O7 原子性",
+          "status": "IDLE",
+          "seq": 0
+        },
+        "meetingRowAfterSuccess": {
+          "status": "ERROR",
+          "seq": 7
+        },
+        "snapshotPersistenceAfterFailure": {
+          "degraded": false,
+          "failures": 0,
+          "lastError": null,
+          "lastFailureAt": null,
+          "recoveredAt": null,
+          "episodes": 0,
+          "blockedTurns": 0
+        },
+        "snapshotPersistenceAfterSuccess": {
+          "degraded": false,
+          "failures": 0,
+          "lastError": null,
+          "lastFailureAt": null,
+          "recoveredAt": 7,
+          "episodes": 0,
+          "blockedTurns": 0
+        },
+        "snapshotUnchangedOnFailure": true
+      }
+    },
+    {
+      "name": "O8 引擎路径：健康状态写失败时不宣告恢复，库里会议行与快照仍一致（未被撕裂）",
+      "pass": true,
+      "ms": 5186,
+      "detail": {
+        "pass": true,
+        "announcedBeforeFix": 0,
+        "failuresBefore": 6,
+        "memoryPersistence": {
+          "degraded": true,
+          "failures": 8,
+          "lastError": "injected health persist failure: Converting circular structure to JSON\n    --> starting at object with constructor 'Object'\n    --- property 'self' closes the circle",
+          "lastFailureAt": 1796920093493,
+          "recoveredAt": null,
+          "episodes": 1,
+          "blockedTurns": 0
+        },
+        "persistedSnapshotPersistence": {
+          "degraded": true,
+          "failures": 7,
+          "lastError": "injected health persist failure: Converting circular structure to JSON\n    --> starting at object with constructor 'Object'\n    --- property 'self' closes the circle",
+          "lastFailureAt": 1796920093326,
+          "recoveredAt": null,
+          "episodes": 1,
+          "blockedTurns": 0
+        },
+        "consistencyAtFailure": {
+          "rowSeq": 26,
+          "snapshotSeq": 26,
+          "rowStatus": "DISCUSSING",
+          "snapshotStatus": "DISCUSSING",
+          "equal": true
+        },
+        "recoveredLater": true,
+        "finalPersistence": {
+          "degraded": false,
+          "failures": 8,
+          "lastError": "injected health persist failure: Converting circular structure to JSON\n    --> starting at object with constructor 'Object'\n    --- property 'self' closes the circle",
+          "lastFailureAt": 1796920093493,
+          "recoveredAt": 1796920094644,
+          "episodes": 1,
+          "blockedTurns": 0
+        },
+        "consistencyAtEnd": {
+          "rowSeq": 144,
+          "snapshotSeq": 144,
+          "equal": true
+        }
+      }
+    }
+  ]
+}

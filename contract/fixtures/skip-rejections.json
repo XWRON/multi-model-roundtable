@@ -1,0 +1,89 @@
+{
+  "_meta": {
+    "source": "phase05 服务端真实 HTTP 响应（上游为本地 mock-upstream 桩，不是真实厂商 API 验证）",
+    "recordedBy": "node contract/export-fixtures.mjs",
+    "capturedAt": "2026-12-05T17:03:30.638Z",
+    "endpoint": "meetings.agent.skip",
+    "implemented": true,
+    "purpose": "skip 的四种拒绝形状 + 「暂停→收尾→跳过下一轮→恢复」这条阶段 1 唯一可用路径",
+    "note": "前端不要按「非生成中就允许 skip」判断可用性：目标轮以服务端返回的 round/scope 为准。",
+    "whyNoCurrentRoundSkip": "每轮所有参与者是并发启动的，round_start 到各 turn 首个 await 之间只有 tick 级窗口，普通 HTTP 往返必然错过 current_round，因此不要把它当作主交互。",
+    "forbid": "skip 不得被扩展成「静音下一轮」；它只影响尚未启动的那一个 Turn。"
+  },
+  "cases": {
+    "meeting_not_started": {
+      "http": 409,
+      "body": {
+        "ok": false,
+        "code": "meeting_not_started",
+        "message": "会议尚未启动，没有「当前轮」可跳过；请先 POST /start"
+      }
+    },
+    "participant_not_found": {
+      "http": 404,
+      "body": {
+        "ok": false,
+        "code": "participant_not_found"
+      }
+    },
+    "turn_in_flight": {
+      "http": 409,
+      "body": {
+        "ok": false,
+        "code": "turn_in_flight",
+        "message": "该参与者正在生成，skip 不会中止已发出的请求；要停止本轮请用 /agent/{agentId}/stop",
+        "turnId": "trn_m1_mxanvy42_mockA_1",
+        "round": 1
+      }
+    },
+    "meeting_finished": {
+      "http": 409,
+      "body": {
+        "ok": false,
+        "code": "meeting_finished"
+      }
+    }
+  },
+  "successPathWhilePaused": {
+    "http": 200,
+    "body": {
+      "ok": true,
+      "already": false,
+      "agentId": "mockB",
+      "round": 2,
+      "scope": "next_round",
+      "gated": true,
+      "requestedAt": 1796490213107
+    }
+  },
+  "pauseWhileInFlight": {
+    "http": 200,
+    "body": {
+      "ok": true,
+      "already": false,
+      "inFlight": [
+        "mockA",
+        "mockB"
+      ],
+      "waiting": 0
+    }
+  },
+  "resumeAfterSkip": {
+    "http": 200,
+    "body": {
+      "ok": true,
+      "already": false,
+      "restoredStatus": "DISCUSSING",
+      "released": 1
+    }
+  },
+  "duplicateStart": {
+    "http": 200,
+    "body": {
+      "ok": true,
+      "meetingId": "m2_mxanvy4n",
+      "status": "INITIALIZING",
+      "startedAt": "2026-12-05T17:03:30.698Z"
+    }
+  }
+}

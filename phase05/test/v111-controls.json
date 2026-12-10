@@ -1,0 +1,186 @@
+{
+  "runAt": "2026-12-10T16:28:26.378Z",
+  "suite": "v111-controls",
+  "total": 5,
+  "passed": 5,
+  "failed": 0,
+  "tookMs": 2252,
+  "results": [
+    {
+      "name": "E1 /end：200 → COMPLETED + stop.reason=user_end + meeting_end（含 blockedTurns）+ 在飞 Turn 收 aborted",
+      "pass": true,
+      "ms": 520,
+      "detail": {
+        "pass": true,
+        "runningBefore": 1,
+        "endResponse": {
+          "status": 200,
+          "body": {
+            "ok": true
+          }
+        },
+        "status": "COMPLETED",
+        "stop": {
+          "reason": "user_end",
+          "code": "user_end",
+          "at": 1796920104485,
+          "detail": null
+        },
+        "meetingEnd": {
+          "count": 1,
+          "stop": {
+            "reason": "user_end",
+            "code": "user_end",
+            "at": 1796920104485,
+            "detail": null
+          },
+          "blockedTurns": 0,
+          "keys": [
+            "seq",
+            "eventId",
+            "meetingId",
+            "type",
+            "at",
+            "status",
+            "stop",
+            "doneTurns",
+            "abortedTurns",
+            "errorTurns",
+            "blockedTurns",
+            "ledger",
+            "costUnknownTurns"
+          ]
+        },
+        "ledgerTurns": [
+          {
+            "turnId": "trn_m_1d2e17ac-65ca-4ceb-b7fd-9b4cda2f6780_mockB_1",
+            "status": "aborted"
+          }
+        ],
+        "seqAfterEnd": 11,
+        "seqLater": 11,
+        "agents": [
+          {
+            "id": "mockB",
+            "status": "aborted"
+          }
+        ],
+        "persistence": {
+          "degraded": false,
+          "failures": 0,
+          "lastError": null,
+          "lastFailureAt": null,
+          "recoveredAt": null,
+          "episodes": 0,
+          "blockedTurns": 0
+        }
+      }
+    },
+    {
+      "name": "E2 /end 幂等：重复调用 409 meeting_finished，不再发 meeting_end，seq 不变",
+      "pass": true,
+      "ms": 571,
+      "detail": {
+        "pass": true,
+        "first": 200,
+        "second": {
+          "status": 409,
+          "code": "meeting_finished"
+        },
+        "third": {
+          "status": 409,
+          "code": "meeting_finished"
+        },
+        "meetingEndCount": 1,
+        "stopReasonCount": 1,
+        "seq1": 10,
+        "seq2": 10,
+        "ledgerStatus": "COMPLETED"
+      }
+    },
+    {
+      "name": "E3 /stop：200 带 turnId → 该 Turn aborted、事件与账本一致、上游 socket 真被断开",
+      "pass": true,
+      "ms": 477,
+      "detail": {
+        "pass": true,
+        "response": {
+          "status": 200,
+          "body": {
+            "ok": true,
+            "agentId": "mockB",
+            "turnId": "trn_m_777073d5-bf48-4687-9e58-03925fb79857_mockB_1",
+            "requestedAt": 1796920105552
+          }
+        },
+        "abortedEvents": [
+          {
+            "turnId": "trn_m_777073d5-bf48-4687-9e58-03925fb79857_mockB_1",
+            "latency": 1
+          }
+        ],
+        "agentStatusRightAfterStop": "running",
+        "ledgerTurn": {
+          "turnId": "trn_m_777073d5-bf48-4687-9e58-03925fb79857_mockB_1",
+          "status": "aborted",
+          "cost": null
+        },
+        "upstreamCloses": {
+          "before": 2,
+          "after": 3
+        }
+      }
+    },
+    {
+      "name": "E4 /stop 边界：未知参与者 404 / 缺 agentId 404 / 无在飞 Turn 409 / 已结束 409",
+      "pass": true,
+      "ms": 299,
+      "detail": {
+        "pass": true,
+        "beforeStart": {
+          "status": 409,
+          "code": "no_active_turn"
+        },
+        "unknownAgent": {
+          "status": 404,
+          "code": "participant_not_found"
+        },
+        "missingAgentId": {
+          "status": 404,
+          "code": "participant_not_found"
+        },
+        "onFinished": {
+          "status": 409,
+          "code": "meeting_finished"
+        }
+      }
+    },
+    {
+      "name": "E5 /agent/{id}/stop 别名：与 /stop 同语义、同错误码，turnId 一致",
+      "pass": true,
+      "ms": 345,
+      "detail": {
+        "pass": true,
+        "alias": {
+          "status": 200,
+          "keys": [
+            "ok",
+            "agentId",
+            "turnId",
+            "requestedAt"
+          ],
+          "turnId": "trn_m_e8dfac32-21ce-4d07-8bd0-30e086a33e55_mockB_1"
+        },
+        "again": {
+          "status": 409,
+          "code": "meeting_finished"
+        },
+        "ghost": {
+          "status": 404,
+          "code": "participant_not_found"
+        },
+        "ledgerTurnStatus": "aborted"
+      }
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "runAt": "2026-12-10T16:28:01.186Z",
+  "suite": "v111-degrade",
+  "total": 2,
+  "passed": 2,
+  "failed": 0,
+  "tookMs": 5643,
+  "results": [
+    {
+      "name": "G1 降级期间：在飞 Turn 跑完、新 Turn 全拒（上游 0 次）、会议收 ERROR",
+      "pass": true,
+      "ms": 1937,
+      "detail": {
+        "pass": true,
+        "status": "ERROR",
+        "stopReason": "persistence_degraded",
+        "blockedTurns": 2,
+        "turnStarts": [
+          1,
+          1
+        ],
+        "upstreamDuringRound2": 0,
+        "inFlightDones": [
+          "mockA",
+          "mockB"
+        ],
+        "blocked": [
+          {
+            "agentId": "mockA",
+            "round": 2
+          },
+          {
+            "agentId": "mockB",
+            "round": 2
+          }
+        ],
+        "persistErrorEvents": 1,
+        "persistence": {
+          "degraded": true,
+          "failures": 57,
+          "lastError": "injected saveCheckpoint failure #74",
+          "lastFailureAt": 1796920077344,
+          "recoveredAt": null,
+          "episodes": 1,
+          "blockedTurns": 2
+        },
+        "ledgerTurns": 2,
+        "resumedHttp": 200
+      }
+    },
+    {
+      "name": "G2 恢复：degraded 退出、事件补写、第 2 轮照常跑、重启后投影完整",
+      "pass": true,
+      "ms": 3674,
+      "detail": {
+        "pass": true,
+        "status": "COMPLETED",
+        "persistence": {
+          "degraded": false,
+          "failures": 47,
+          "lastError": "injected appendEvent failure #62",
+          "lastFailureAt": 1796920079254,
+          "recoveredAt": 1796920079268,
+          "episodes": 1,
+          "blockedTurns": 0
+        },
+        "persistErrorEvents": 1,
+        "persistRecoveredEvents": 1,
+        "repairedEvents": 44,
+        "upstreamAfterRecovery": 2,
+        "turnStarts": [
+          1,
+          1,
+          2,
+          2
+        ],
+        "ledgerTurns": 4,
+        "storedEvents": 103,
+        "gaps": [],
+        "afterRestart": {
+          "status": "COMPLETED",
+          "seq": 103,
+          "projection": {
+            "complete": true,
+            "appliedSeq": 103,
+            "missingSeqs": [],
+            "unapplied": [],
+            "reasons": [],
+            "mergedTurns": 0
+          }
+        },
+        "resumedHttp": 200
+      }
+    }
+  ]
+}

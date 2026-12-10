@@ -1,0 +1,205 @@
+{
+  "cases": {
+    "display/hold": {
+      "success": {
+        "http": 200,
+        "body": {
+          "ok": true,
+          "already": false,
+          "inFlight": [
+            "mockA",
+            "mockB"
+          ]
+        }
+      },
+      "repeat": {
+        "http": 200,
+        "body": {
+          "ok": true,
+          "already": true,
+          "code": "display_already_held"
+        }
+      },
+      "finished": {
+        "http": 409,
+        "body": {
+          "ok": false,
+          "code": "meeting_finished"
+        }
+      }
+    },
+    "display/release": {
+      "success": {
+        "http": 200,
+        "body": {
+          "ok": true,
+          "already": false,
+          "flushed": {}
+        }
+      },
+      "repeat": {
+        "http": 200,
+        "body": {
+          "ok": true,
+          "already": true,
+          "code": "display_not_held",
+          "flushed": {}
+        }
+      },
+      "finished": {
+        "http": 200,
+        "body": {
+          "ok": true,
+          "already": true,
+          "code": "display_not_held",
+          "flushed": {}
+        }
+      }
+    },
+    "meeting/pause": {
+      "success": {
+        "http": 200,
+        "body": {
+          "ok": true,
+          "already": false,
+          "inFlight": [
+            "mockA",
+            "mockB"
+          ],
+          "waiting": 0
+        }
+      },
+      "repeat": {
+        "http": 200,
+        "body": {
+          "ok": true,
+          "already": true,
+          "code": "meeting_already_paused"
+        }
+      },
+      "beforeStart": {
+        "http": 409,
+        "body": {
+          "ok": false,
+          "code": "meeting_not_started"
+        }
+      },
+      "finished": {
+        "http": 409,
+        "body": {
+          "ok": false,
+          "code": "meeting_finished"
+        }
+      }
+    },
+    "meeting/resume": {
+      "success": {
+        "http": 200,
+        "body": {
+          "ok": true,
+          "already": false,
+          "restoredStatus": "DISCUSSING",
+          "released": 0
+        }
+      },
+      "repeat": {
+        "http": 200,
+        "body": {
+          "ok": true,
+          "already": true,
+          "code": "meeting_not_paused"
+        }
+      },
+      "finished": {
+        "http": 409,
+        "body": {
+          "ok": false,
+          "code": "meeting_finished"
+        }
+      }
+    },
+    "interject": {
+      "success": {
+        "http": 200,
+        "body": {
+          "ok": true,
+          "queued": true,
+          "wasBusy": true
+        }
+      },
+      "empty": {
+        "http": 400,
+        "body": {
+          "ok": false,
+          "code": "empty_interjection"
+        }
+      },
+      "finished": {
+        "http": 409,
+        "body": {
+          "ok": false,
+          "code": "meeting_finished"
+        }
+      }
+    },
+    "stop": {
+      "success": {
+        "http": 200,
+        "body": {
+          "ok": true,
+          "agentId": "mockB",
+          "turnId": "trn_m4_mxax1kib_mockB_1",
+          "requestedAt": 1796505589530
+        }
+      },
+      "finished": {
+        "http": 409,
+        "body": {
+          "ok": false,
+          "code": "meeting_finished"
+        }
+      }
+    },
+    "end": {
+      "success": {
+        "http": 200,
+        "body": {
+          "ok": true
+        }
+      },
+      "repeat": {
+        "http": 409,
+        "body": {
+          "ok": false,
+          "code": "meeting_finished"
+        }
+      },
+      "finished": {
+        "http": 409,
+        "body": {
+          "ok": false,
+          "code": "meeting_finished"
+        }
+      }
+    }
+  },
+  "observed": {
+    "stop": {
+      "meetingStatus": "DISCUSSING",
+      "targetAgentId": "mockB",
+      "targetTurnId": "trn_m4_mxax1kib_mockB_1"
+    },
+    "end": {
+      "meetingStatus": "COMPLETED",
+      "reason": "user_end"
+    }
+  },
+  "_meta": {
+    "source": "phase05 服务端真实 HTTP 响应（上游为本地 mock-upstream 桩，不是真实厂商 API 验证）",
+    "recordedBy": "node contract/export-fixtures.mjs",
+    "capturedAt": "2026-12-05T21:19:43.840Z",
+    "endpoint": "meetings.display.hold",
+    "implemented": true,
+    "purpose": "七种控制的 HTTP 状态与响应体，含重复操作、非法输入、终态及单条中止和整场结束"
+  }
+}

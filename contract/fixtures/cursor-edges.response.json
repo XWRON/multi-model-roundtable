@@ -1,0 +1,102 @@
+{
+  "_meta": {
+    "source": "phase05 服务端真实 HTTP 响应（上游为本地 mock-upstream 桩，不是真实厂商 API 验证）",
+    "recordedBy": "node contract/export-fixtures.mjs",
+    "capturedAt": "2026-12-05T17:03:30.638Z",
+    "endpoint": "meetings.events",
+    "implemented": true,
+    "purpose": "游标四种 400 的 reason 与 accepted 边界，供前端与后端对齐错误码（不靠 message 分支）",
+    "note": "400 只用于「参数本身非法」；窗口裁剪用 409 replay_unavailable，两者不可互换。",
+    "precedence": "Last-Event-ID 头优先于 lastEventId 查询参数（SSE 规范，非歧义）：头合法、参数为 0 时按头走 200。",
+    "emptyIsNotZero": "空字符串 / 全空白视为「没有游标」→ 200 + 首帧 snapshot；只有显式 0 才是 409。"
+  },
+  "cases": {
+    "not_integer": {
+      "raw": "abc",
+      "http": 400,
+      "body": {
+        "ok": false,
+        "code": "invalid_last_event_id",
+        "message": "lastEventId 必须是非负安全整数，收到 \"abc\"",
+        "lastEventId": "abc",
+        "reason": "not_integer"
+      }
+    },
+    "negative": {
+      "raw": "-1",
+      "http": 400,
+      "body": {
+        "ok": false,
+        "code": "invalid_last_event_id",
+        "message": "lastEventId 必须是非负安全整数，收到 \"-1\"",
+        "lastEventId": "-1",
+        "reason": "negative"
+      }
+    },
+    "out_of_range": {
+      "raw": "99999999999999999999999999",
+      "http": 400,
+      "body": {
+        "ok": false,
+        "code": "invalid_last_event_id",
+        "message": "lastEventId 必须是非负安全整数，收到 \"99999999999999999999999999\"",
+        "lastEventId": "99999999999999999999999999",
+        "reason": "out_of_range"
+      }
+    },
+    "beyond_safe_integer": {
+      "raw": "9007199254740993",
+      "http": 400,
+      "body": {
+        "ok": false,
+        "code": "invalid_last_event_id",
+        "message": "lastEventId 必须是非负安全整数，收到 \"9007199254740993\"",
+        "lastEventId": "9007199254740993",
+        "reason": "out_of_range"
+      }
+    },
+    "duplicate_query": {
+      "raw": "26&lastEventId=0",
+      "http": 400,
+      "body": {
+        "ok": false,
+        "code": "invalid_last_event_id",
+        "message": "lastEventId 必须是非负安全整数，收到 [\"26\",\"0\"]",
+        "lastEventId": [
+          "26",
+          "0"
+        ],
+        "reason": "duplicate_param"
+      }
+    },
+    "duplicate_header": {
+      "raw": "26, 0",
+      "http": 400,
+      "body": {
+        "ok": false,
+        "code": "invalid_last_event_id",
+        "message": "lastEventId 必须是非负安全整数，收到 \"26, 0\"",
+        "lastEventId": "26, 0",
+        "reason": "duplicate_param"
+      }
+    }
+  },
+  "accepted": {
+    "empty_string": {
+      "http": 200,
+      "isSse": true,
+      "firstFrame": "snapshot"
+    },
+    "safe_integer_max": {
+      "raw": "9007199254740991",
+      "http": 200,
+      "isSse": true,
+      "note": "2^53-1 是合法游标，越界当空重放 200"
+    },
+    "header_overrides_query_zero": {
+      "http": 200,
+      "isSse": true
+    }
+  },
+  "earliestSeq": 26
+}

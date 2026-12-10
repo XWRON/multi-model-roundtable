@@ -1,0 +1,995 @@
+{
+  "http": 200,
+  "response": {
+    "models": [
+      {
+        "id": "mockA",
+        "name": "Mock-甲",
+        "vendor": "Local",
+        "providerType": "mock",
+        "channel": "api",
+        "model": "mock-a",
+        "billing": {
+          "currency": null,
+          "priceStatus": "unknown",
+          "source": null,
+          "note": "测试双替身：能力为声明值，不代表厂商行为"
+        },
+        "capabilities": {
+          "streaming": {
+            "value": true,
+            "status": "declared"
+          },
+          "cancellation": {
+            "value": true,
+            "status": "declared"
+          },
+          "usage": {
+            "value": "final_chunk",
+            "status": "declared"
+          },
+          "usageCachedTokens": {
+            "value": false,
+            "status": "declared"
+          },
+          "structuredOutput": {
+            "value": null,
+            "status": "unknown"
+          },
+          "toolCalling": {
+            "value": null,
+            "status": "unknown"
+          },
+          "contextWindow": {
+            "value": 64000,
+            "status": "declared"
+          },
+          "priceKnown": {
+            "value": null,
+            "status": "unknown"
+          },
+          "imageInput": {
+            "value": null,
+            "status": "unknown"
+          },
+          "reasoningTokensExposed": {
+            "value": null,
+            "status": "unknown"
+          }
+        },
+        "capabilityRecord": {
+          "vendor": "Local",
+          "modelId": "mock-a",
+          "channel": "api",
+          "billing": {
+            "currency": null,
+            "priceStatus": "unknown",
+            "source": null,
+            "note": "测试双替身：能力为声明值，不代表厂商行为"
+          },
+          "caps": {
+            "streaming": {
+              "value": true,
+              "status": "declared",
+              "evidence": {
+                "source": "test_double",
+                "measured": null,
+                "note": "可控假上游"
+              }
+            },
+            "cancellation": {
+              "value": true,
+              "status": "declared",
+              "evidence": {
+                "source": "test_double",
+                "measured": null,
+                "note": "可控假上游"
+              }
+            },
+            "usage": {
+              "value": "final_chunk",
+              "status": "declared",
+              "evidence": {
+                "source": "test_double",
+                "measured": null,
+                "note": "可控假上游"
+              }
+            },
+            "usageCachedTokens": {
+              "value": false,
+              "status": "declared",
+              "evidence": {
+                "source": "test_double",
+                "measured": null,
+                "note": "假上游不返回 cached"
+              }
+            },
+            "structuredOutput": {
+              "value": null,
+              "status": "unknown",
+              "evidence": null
+            },
+            "toolCalling": {
+              "value": null,
+              "status": "unknown",
+              "evidence": null
+            },
+            "contextWindow": {
+              "value": 64000,
+              "status": "declared",
+              "evidence": {
+                "source": "test_double",
+                "measured": null,
+                "note": "假上游无上下文限制"
+              }
+            },
+            "priceKnown": {
+              "value": null,
+              "status": "unknown",
+              "evidence": null
+            },
+            "imageInput": {
+              "value": null,
+              "status": "unknown",
+              "evidence": null
+            },
+            "reasoningTokensExposed": {
+              "value": null,
+              "status": "unknown",
+              "evidence": null
+            }
+          }
+        },
+        "configured": true
+      },
+      {
+        "id": "mockB",
+        "name": "Mock-乙",
+        "vendor": "Local",
+        "providerType": "mock",
+        "channel": "api",
+        "model": "mock-b-slow",
+        "billing": {
+          "currency": null,
+          "priceStatus": "unknown",
+          "source": null,
+          "note": "测试双替身：能力为声明值，不代表厂商行为"
+        },
+        "capabilities": {
+          "streaming": {
+            "value": true,
+            "status": "declared"
+          },
+          "cancellation": {
+            "value": true,
+            "status": "declared"
+          },
+          "usage": {
+            "value": "final_chunk",
+            "status": "declared"
+          },
+          "usageCachedTokens": {
+            "value": false,
+            "status": "declared"
+          },
+          "structuredOutput": {
+            "value": null,
+            "status": "unknown"
+          },
+          "toolCalling": {
+            "value": null,
+            "status": "unknown"
+          },
+          "contextWindow": {
+            "value": 64000,
+            "status": "declared"
+          },
+          "priceKnown": {
+            "value": null,
+            "status": "unknown"
+          },
+          "imageInput": {
+            "value": null,
+            "status": "unknown"
+          },
+          "reasoningTokensExposed": {
+            "value": null,
+            "status": "unknown"
+          }
+        },
+        "capabilityRecord": {
+          "vendor": "Local",
+          "modelId": "mock-b-slow",
+          "channel": "api",
+          "billing": {
+            "currency": null,
+            "priceStatus": "unknown",
+            "source": null,
+            "note": "测试双替身：能力为声明值，不代表厂商行为"
+          },
+          "caps": {
+            "streaming": {
+              "value": true,
+              "status": "declared",
+              "evidence": {
+                "source": "test_double",
+                "measured": null,
+                "note": "可控假上游"
+              }
+            },
+            "cancellation": {
+              "value": true,
+              "status": "declared",
+              "evidence": {
+                "source": "test_double",
+                "measured": null,
+                "note": "可控假上游"
+              }
+            },
+            "usage": {
+              "value": "final_chunk",
+              "status": "declared",
+              "evidence": {
+                "source": "test_double",
+                "measured": null,
+                "note": "可控假上游"
+              }
+            },
+            "usageCachedTokens": {
+              "value": false,
+              "status": "declared",
+              "evidence": {
+                "source": "test_double",
+                "measured": null,
+                "note": "假上游不返回 cached"
+              }
+            },
+            "structuredOutput": {
+              "value": null,
+              "status": "unknown",
+              "evidence": null
+            },
+            "toolCalling": {
+              "value": null,
+              "status": "unknown",
+              "evidence": null
+            },
+            "contextWindow": {
+              "value": 64000,
+              "status": "declared",
+              "evidence": {
+                "source": "test_double",
+                "measured": null,
+                "note": "假上游无上下文限制"
+              }
+            },
+            "priceKnown": {
+              "value": null,
+              "status": "unknown",
+              "evidence": null
+            },
+            "imageInput": {
+              "value": null,
+              "status": "unknown",
+              "evidence": null
+            },
+            "reasoningTokensExposed": {
+              "value": null,
+              "status": "unknown",
+              "evidence": null
+            }
+          }
+        },
+        "configured": true
+      },
+      {
+        "id": "mockErr",
+        "name": "Mock-错误",
+        "vendor": "Local",
+        "providerType": "mock",
+        "channel": "api",
+        "model": "err-model",
+        "billing": {
+          "currency": null,
+          "priceStatus": "unknown",
+          "source": null,
+          "note": "测试双替身：能力为声明值，不代表厂商行为"
+        },
+        "capabilities": {
+          "streaming": {
+            "value": true,
+            "status": "declared"
+          },
+          "cancellation": {
+            "value": true,
+            "status": "declared"
+          },
+          "usage": {
+            "value": "final_chunk",
+            "status": "declared"
+          },
+          "usageCachedTokens": {
+            "value": false,
+            "status": "declared"
+          },
+          "structuredOutput": {
+            "value": null,
+            "status": "unknown"
+          },
+          "toolCalling": {
+            "value": null,
+            "status": "unknown"
+          },
+          "contextWindow": {
+            "value": 64000,
+            "status": "declared"
+          },
+          "priceKnown": {
+            "value": null,
+            "status": "unknown"
+          },
+          "imageInput": {
+            "value": null,
+            "status": "unknown"
+          },
+          "reasoningTokensExposed": {
+            "value": null,
+            "status": "unknown"
+          }
+        },
+        "capabilityRecord": {
+          "vendor": "Local",
+          "modelId": "err-model",
+          "channel": "api",
+          "billing": {
+            "currency": null,
+            "priceStatus": "unknown",
+            "source": null,
+            "note": "测试双替身：能力为声明值，不代表厂商行为"
+          },
+          "caps": {
+            "streaming": {
+              "value": true,
+              "status": "declared",
+              "evidence": {
+                "source": "test_double",
+                "measured": null,
+                "note": "可控假上游"
+              }
+            },
+            "cancellation": {
+              "value": true,
+              "status": "declared",
+              "evidence": {
+                "source": "test_double",
+                "measured": null,
+                "note": "可控假上游"
+              }
+            },
+            "usage": {
+              "value": "final_chunk",
+              "status": "declared",
+              "evidence": {
+                "source": "test_double",
+                "measured": null,
+                "note": "可控假上游"
+              }
+            },
+            "usageCachedTokens": {
+              "value": false,
+              "status": "declared",
+              "evidence": {
+                "source": "test_double",
+                "measured": null,
+                "note": "假上游不返回 cached"
+              }
+            },
+            "structuredOutput": {
+              "value": null,
+              "status": "unknown",
+              "evidence": null
+            },
+            "toolCalling": {
+              "value": null,
+              "status": "unknown",
+              "evidence": null
+            },
+            "contextWindow": {
+              "value": 64000,
+              "status": "declared",
+              "evidence": {
+                "source": "test_double",
+                "measured": null,
+                "note": "假上游无上下文限制"
+              }
+            },
+            "priceKnown": {
+              "value": null,
+              "status": "unknown",
+              "evidence": null
+            },
+            "imageInput": {
+              "value": null,
+              "status": "unknown",
+              "evidence": null
+            },
+            "reasoningTokensExposed": {
+              "value": null,
+              "status": "unknown",
+              "evidence": null
+            }
+          }
+        },
+        "configured": true
+      },
+      {
+        "id": "mockPartial",
+        "name": "Mock-缺输入token",
+        "vendor": "Local",
+        "providerType": "mock",
+        "channel": "api",
+        "model": "mock-partial-in",
+        "billing": {
+          "currency": null,
+          "priceStatus": "unknown",
+          "source": null,
+          "note": "测试双替身：能力为声明值，不代表厂商行为"
+        },
+        "capabilities": {
+          "streaming": {
+            "value": true,
+            "status": "declared"
+          },
+          "cancellation": {
+            "value": true,
+            "status": "declared"
+          },
+          "usage": {
+            "value": "final_chunk",
+            "status": "declared"
+          },
+          "usageCachedTokens": {
+            "value": false,
+            "status": "declared"
+          },
+          "structuredOutput": {
+            "value": null,
+            "status": "unknown"
+          },
+          "toolCalling": {
+            "value": null,
+            "status": "unknown"
+          },
+          "contextWindow": {
+            "value": 64000,
+            "status": "declared"
+          },
+          "priceKnown": {
+            "value": null,
+            "status": "unknown"
+          },
+          "imageInput": {
+            "value": null,
+            "status": "unknown"
+          },
+          "reasoningTokensExposed": {
+            "value": null,
+            "status": "unknown"
+          }
+        },
+        "capabilityRecord": {
+          "vendor": "Local",
+          "modelId": "mock-partial-in",
+          "channel": "api",
+          "billing": {
+            "currency": null,
+            "priceStatus": "unknown",
+            "source": null,
+            "note": "测试双替身：能力为声明值，不代表厂商行为"
+          },
+          "caps": {
+            "streaming": {
+              "value": true,
+              "status": "declared",
+              "evidence": {
+                "source": "test_double",
+                "measured": null,
+                "note": "可控假上游"
+              }
+            },
+            "cancellation": {
+              "value": true,
+              "status": "declared",
+              "evidence": {
+                "source": "test_double",
+                "measured": null,
+                "note": "可控假上游"
+              }
+            },
+            "usage": {
+              "value": "final_chunk",
+              "status": "declared",
+              "evidence": {
+                "source": "test_double",
+                "measured": null,
+                "note": "可控假上游"
+              }
+            },
+            "usageCachedTokens": {
+              "value": false,
+              "status": "declared",
+              "evidence": {
+                "source": "test_double",
+                "measured": null,
+                "note": "假上游不返回 cached"
+              }
+            },
+            "structuredOutput": {
+              "value": null,
+              "status": "unknown",
+              "evidence": null
+            },
+            "toolCalling": {
+              "value": null,
+              "status": "unknown",
+              "evidence": null
+            },
+            "contextWindow": {
+              "value": 64000,
+              "status": "declared",
+              "evidence": {
+                "source": "test_double",
+                "measured": null,
+                "note": "假上游无上下文限制"
+              }
+            },
+            "priceKnown": {
+              "value": null,
+              "status": "unknown",
+              "evidence": null
+            },
+            "imageInput": {
+              "value": null,
+              "status": "unknown",
+              "evidence": null
+            },
+            "reasoningTokensExposed": {
+              "value": null,
+              "status": "unknown",
+              "evidence": null
+            }
+          }
+        },
+        "configured": true
+      },
+      {
+        "id": "mockNoUsage",
+        "name": "Mock-无 usage",
+        "vendor": "Local",
+        "providerType": "mock",
+        "channel": "api",
+        "model": "mock-no-usage",
+        "billing": {
+          "currency": null,
+          "priceStatus": "unknown",
+          "source": null,
+          "note": "测试双替身：能力为声明值，不代表厂商行为"
+        },
+        "capabilities": {
+          "streaming": {
+            "value": true,
+            "status": "declared"
+          },
+          "cancellation": {
+            "value": true,
+            "status": "declared"
+          },
+          "usage": {
+            "value": "final_chunk",
+            "status": "declared"
+          },
+          "usageCachedTokens": {
+            "value": false,
+            "status": "declared"
+          },
+          "structuredOutput": {
+            "value": null,
+            "status": "unknown"
+          },
+          "toolCalling": {
+            "value": null,
+            "status": "unknown"
+          },
+          "contextWindow": {
+            "value": 64000,
+            "status": "declared"
+          },
+          "priceKnown": {
+            "value": null,
+            "status": "unknown"
+          },
+          "imageInput": {
+            "value": null,
+            "status": "unknown"
+          },
+          "reasoningTokensExposed": {
+            "value": null,
+            "status": "unknown"
+          }
+        },
+        "capabilityRecord": {
+          "vendor": "Local",
+          "modelId": "mock-no-usage",
+          "channel": "api",
+          "billing": {
+            "currency": null,
+            "priceStatus": "unknown",
+            "source": null,
+            "note": "测试双替身：能力为声明值，不代表厂商行为"
+          },
+          "caps": {
+            "streaming": {
+              "value": true,
+              "status": "declared",
+              "evidence": {
+                "source": "test_double",
+                "measured": null,
+                "note": "可控假上游"
+              }
+            },
+            "cancellation": {
+              "value": true,
+              "status": "declared",
+              "evidence": {
+                "source": "test_double",
+                "measured": null,
+                "note": "可控假上游"
+              }
+            },
+            "usage": {
+              "value": "final_chunk",
+              "status": "declared",
+              "evidence": {
+                "source": "test_double",
+                "measured": null,
+                "note": "可控假上游"
+              }
+            },
+            "usageCachedTokens": {
+              "value": false,
+              "status": "declared",
+              "evidence": {
+                "source": "test_double",
+                "measured": null,
+                "note": "假上游不返回 cached"
+              }
+            },
+            "structuredOutput": {
+              "value": null,
+              "status": "unknown",
+              "evidence": null
+            },
+            "toolCalling": {
+              "value": null,
+              "status": "unknown",
+              "evidence": null
+            },
+            "contextWindow": {
+              "value": 64000,
+              "status": "declared",
+              "evidence": {
+                "source": "test_double",
+                "measured": null,
+                "note": "假上游无上下文限制"
+              }
+            },
+            "priceKnown": {
+              "value": null,
+              "status": "unknown",
+              "evidence": null
+            },
+            "imageInput": {
+              "value": null,
+              "status": "unknown",
+              "evidence": null
+            },
+            "reasoningTokensExposed": {
+              "value": null,
+              "status": "unknown",
+              "evidence": null
+            }
+          }
+        },
+        "configured": true
+      },
+      {
+        "id": "mockZeroUsage",
+        "name": "Mock-零 usage",
+        "vendor": "Local",
+        "providerType": "mock",
+        "channel": "api",
+        "model": "mock-zero-usage",
+        "billing": {
+          "currency": null,
+          "priceStatus": "unknown",
+          "source": null,
+          "note": "测试双替身：能力为声明值，不代表厂商行为"
+        },
+        "capabilities": {
+          "streaming": {
+            "value": true,
+            "status": "declared"
+          },
+          "cancellation": {
+            "value": true,
+            "status": "declared"
+          },
+          "usage": {
+            "value": "final_chunk",
+            "status": "declared"
+          },
+          "usageCachedTokens": {
+            "value": false,
+            "status": "declared"
+          },
+          "structuredOutput": {
+            "value": null,
+            "status": "unknown"
+          },
+          "toolCalling": {
+            "value": null,
+            "status": "unknown"
+          },
+          "contextWindow": {
+            "value": 64000,
+            "status": "declared"
+          },
+          "priceKnown": {
+            "value": null,
+            "status": "unknown"
+          },
+          "imageInput": {
+            "value": null,
+            "status": "unknown"
+          },
+          "reasoningTokensExposed": {
+            "value": null,
+            "status": "unknown"
+          }
+        },
+        "capabilityRecord": {
+          "vendor": "Local",
+          "modelId": "mock-zero-usage",
+          "channel": "api",
+          "billing": {
+            "currency": null,
+            "priceStatus": "unknown",
+            "source": null,
+            "note": "测试双替身：能力为声明值，不代表厂商行为"
+          },
+          "caps": {
+            "streaming": {
+              "value": true,
+              "status": "declared",
+              "evidence": {
+                "source": "test_double",
+                "measured": null,
+                "note": "可控假上游"
+              }
+            },
+            "cancellation": {
+              "value": true,
+              "status": "declared",
+              "evidence": {
+                "source": "test_double",
+                "measured": null,
+                "note": "可控假上游"
+              }
+            },
+            "usage": {
+              "value": "final_chunk",
+              "status": "declared",
+              "evidence": {
+                "source": "test_double",
+                "measured": null,
+                "note": "可控假上游"
+              }
+            },
+            "usageCachedTokens": {
+              "value": false,
+              "status": "declared",
+              "evidence": {
+                "source": "test_double",
+                "measured": null,
+                "note": "假上游不返回 cached"
+              }
+            },
+            "structuredOutput": {
+              "value": null,
+              "status": "unknown",
+              "evidence": null
+            },
+            "toolCalling": {
+              "value": null,
+              "status": "unknown",
+              "evidence": null
+            },
+            "contextWindow": {
+              "value": 64000,
+              "status": "declared",
+              "evidence": {
+                "source": "test_double",
+                "measured": null,
+                "note": "假上游无上下文限制"
+              }
+            },
+            "priceKnown": {
+              "value": null,
+              "status": "unknown",
+              "evidence": null
+            },
+            "imageInput": {
+              "value": null,
+              "status": "unknown",
+              "evidence": null
+            },
+            "reasoningTokensExposed": {
+              "value": null,
+              "status": "unknown",
+              "evidence": null
+            }
+          }
+        },
+        "configured": true
+      },
+      {
+        "id": "mockHtmlErr",
+        "name": "Mock-HTML 错误页",
+        "vendor": "Local",
+        "providerType": "mock",
+        "channel": "api",
+        "model": "mock-html-500",
+        "billing": {
+          "currency": null,
+          "priceStatus": "unknown",
+          "source": null,
+          "note": "测试双替身：能力为声明值，不代表厂商行为"
+        },
+        "capabilities": {
+          "streaming": {
+            "value": true,
+            "status": "declared"
+          },
+          "cancellation": {
+            "value": true,
+            "status": "declared"
+          },
+          "usage": {
+            "value": "final_chunk",
+            "status": "declared"
+          },
+          "usageCachedTokens": {
+            "value": false,
+            "status": "declared"
+          },
+          "structuredOutput": {
+            "value": null,
+            "status": "unknown"
+          },
+          "toolCalling": {
+            "value": null,
+            "status": "unknown"
+          },
+          "contextWindow": {
+            "value": 64000,
+            "status": "declared"
+          },
+          "priceKnown": {
+            "value": null,
+            "status": "unknown"
+          },
+          "imageInput": {
+            "value": null,
+            "status": "unknown"
+          },
+          "reasoningTokensExposed": {
+            "value": null,
+            "status": "unknown"
+          }
+        },
+        "capabilityRecord": {
+          "vendor": "Local",
+          "modelId": "mock-html-500",
+          "channel": "api",
+          "billing": {
+            "currency": null,
+            "priceStatus": "unknown",
+            "source": null,
+            "note": "测试双替身：能力为声明值，不代表厂商行为"
+          },
+          "caps": {
+            "streaming": {
+              "value": true,
+              "status": "declared",
+              "evidence": {
+                "source": "test_double",
+                "measured": null,
+                "note": "可控假上游"
+              }
+            },
+            "cancellation": {
+              "value": true,
+              "status": "declared",
+              "evidence": {
+                "source": "test_double",
+                "measured": null,
+                "note": "可控假上游"
+              }
+            },
+            "usage": {
+              "value": "final_chunk",
+              "status": "declared",
+              "evidence": {
+                "source": "test_double",
+                "measured": null,
+                "note": "可控假上游"
+              }
+            },
+            "usageCachedTokens": {
+              "value": false,
+              "status": "declared",
+              "evidence": {
+                "source": "test_double",
+                "measured": null,
+                "note": "假上游不返回 cached"
+              }
+            },
+            "structuredOutput": {
+              "value": null,
+              "status": "unknown",
+              "evidence": null
+            },
+            "toolCalling": {
+              "value": null,
+              "status": "unknown",
+              "evidence": null
+            },
+            "contextWindow": {
+              "value": 64000,
+              "status": "declared",
+              "evidence": {
+                "source": "test_double",
+                "measured": null,
+                "note": "假上游无上下文限制"
+              }
+            },
+            "priceKnown": {
+              "value": null,
+              "status": "unknown",
+              "evidence": null
+            },
+            "imageInput": {
+              "value": null,
+              "status": "unknown",
+              "evidence": null
+            },
+            "reasoningTokensExposed": {
+              "value": null,
+              "status": "unknown",
+              "evidence": null
+            }
+          }
+        },
+        "configured": true
+      }
+    ]
+  },
+  "_meta": {
+    "source": "phase05 服务端真实 HTTP 响应（上游为本地 mock-upstream 桩，不是真实厂商 API 验证）",
+    "recordedBy": "node contract/export-fixtures.mjs",
+    "capturedAt": "2026-12-05T21:19:43.840Z",
+    "endpoint": "models.list",
+    "implemented": true,
+    "purpose": "模型列表、能力声明、计费和配置状态，供前端配置页回放"
+  }
+}

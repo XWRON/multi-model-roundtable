@@ -1,0 +1,169 @@
+{
+  "runAt": "2026-12-10T16:26:56.266Z",
+  "suite": "m1-store",
+  "total": 7,
+  "passed": 7,
+  "failed": 0,
+  "results": [
+    {
+      "name": "T1 五类数据往返一致（会议 / 快照 / 账本 / Turn / 事件）",
+      "pass": true,
+      "ms": 66,
+      "detail": {
+        "pass": true,
+        "MemoryStore": {
+          "meetingTopic": "M1 对照",
+          "seq": 3,
+          "snapshotSeq": 3,
+          "ledgerTurns": 1,
+          "turns": 2,
+          "events": [
+            1,
+            2,
+            3
+          ]
+        },
+        "SqliteStore": {
+          "meetingTopic": "M1 对照",
+          "seq": 3,
+          "snapshotSeq": 3,
+          "ledgerTurns": 1,
+          "turns": 2,
+          "events": [
+            1,
+            2,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "name": "T2 eventsSince 边界：严格大于 seq、按 seq 升序、seq=0 返回全部",
+      "pass": true,
+      "ms": 48,
+      "detail": {
+        "pass": true,
+        "MemoryStore": {
+          "all": [
+            1,
+            2,
+            3
+          ],
+          "after1": [
+            2,
+            3
+          ],
+          "after3": [],
+          "earliest": 1
+        },
+        "SqliteStore": {
+          "all": [
+            1,
+            2,
+            3
+          ],
+          "after1": [
+            2,
+            3
+          ],
+          "after3": [],
+          "earliest": 1
+        }
+      }
+    },
+    {
+      "name": "T3 appendEvents 原子性：批量里有一条非法 → 一条都不写（两种实现都抛错）",
+      "pass": true,
+      "ms": 44,
+      "detail": {
+        "pass": true,
+        "MemoryStore": {
+          "threw": true,
+          "left": []
+        },
+        "SqliteStore": {
+          "threw": true,
+          "left": []
+        }
+      }
+    },
+    {
+      "name": "T4 saveHealth 原子性：快照写失败 → 会议行必须一起回滚（两种实现）",
+      "pass": true,
+      "ms": 47,
+      "detail": {
+        "pass": true,
+        "MemoryStore": {
+          "threw": true,
+          "unchanged": true,
+          "good": {
+            "status": "ERROR",
+            "seq": 9,
+            "degraded": false
+          }
+        },
+        "SqliteStore": {
+          "threw": true,
+          "unchanged": true,
+          "good": {
+            "status": "ERROR",
+            "seq": 9,
+            "degraded": false
+          }
+        }
+      }
+    },
+    {
+      "name": "T5 saveTurns 是整体替换：先 3 条，再写 1 条 → 只剩 1 条",
+      "pass": true,
+      "ms": 46,
+      "detail": {
+        "pass": true,
+        "MemoryStore": {
+          "count": 1,
+          "id": "trn_m1_a_1"
+        },
+        "SqliteStore": {
+          "count": 1,
+          "id": "trn_m1_a_1"
+        }
+      }
+    },
+    {
+      "name": "T6 deleteMeeting 清干净：会议/快照/账本/Turn/事件全部读不到",
+      "pass": true,
+      "ms": 51,
+      "detail": {
+        "pass": true,
+        "MemoryStore": {
+          "meeting": null,
+          "snapshot": null,
+          "ledger": null,
+          "turns": 0,
+          "events": 0
+        },
+        "SqliteStore": {
+          "meeting": null,
+          "snapshot": null,
+          "ledger": null,
+          "turns": 0,
+          "events": 0
+        }
+      }
+    },
+    {
+      "name": "T7 SQLite WAL：关闭后重开同一文件，事件仍在且 seq 有序",
+      "pass": true,
+      "ms": 54,
+      "detail": {
+        "pass": true,
+        "seqs": [
+          5,
+          6
+        ],
+        "topic": "M1 对照",
+        "journalMode": "wal"
+      }
+    }
+  ]
+}
