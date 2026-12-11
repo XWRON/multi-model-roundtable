@@ -3,7 +3,7 @@
   "version": "0.9.0",
   "private": true,
   "type": "module",
-  "description": "阶段 0.5 + 工作包 C + 契约 v1.1.1（P1–P4 + 终审修订）",
+  "description": "阶段 0.5 + 工作包 C + 契约 v1.1.5（P1–P4 + 终审修订）",
   "engines": {
     "node": ">=22.13"
   },
