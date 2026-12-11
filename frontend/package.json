@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Multi-Model Roundtable V2.1 前端（M6）· 契约 v1.1.1 final-review-3",
+  "description": "Multi-Model Roundtable V2.1 前端（M6）· 契约 v1.1.5 final-review-3",
   "engines": {
     "node": ">=22.13"
   },
